@@ -37,7 +37,10 @@ from config import (
     INDEX_JSON,
     MALE_RATE,
     MALE_VOICE,
+    MAX_EPISODES,
+    MAX_EPISODES_MB,
     MAX_STORIES,
+    MIN_KEEP_EPISODES,
     MP3_BITRATE,
     RSS_FEEDS,
     SAMPLE_RATE,
@@ -562,7 +565,68 @@ def save_episode_and_index(ep: dict):
     INDEX_JSON.write_text(json.dumps(idx, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def episodes_storage_bytes() -> int:
+    if not EPISODES_DIR.exists():
+        return 0
+    return sum(
+        p.stat().st_size
+        for p in EPISODES_DIR.iterdir()
+        if p.is_file() and p.suffix in {".mp3", ".json"} and p.name != "index.json"
+    )
+
+
+def prune_old_episodes(max_eps: int = MAX_EPISODES, max_mb: float = MAX_EPISODES_MB) -> list[str]:
+    """Delete oldest episodes (MP3 + JSON + index entry) when count or size exceeds limits."""
+    if not INDEX_JSON.exists():
+        return []
+
+    idx = json.loads(INDEX_JSON.read_text(encoding="utf-8"))
+    # Remove any orphan .mp3/.json files not listed in index.json
+    keep_ids = {item["id"] for item in idx}
+    removed_ids: list[str] = []
+    for p in list(EPISODES_DIR.iterdir()):
+        if p.is_file() and p.suffix in {".mp3", ".json"} and p.name != "index.json":
+            if p.stem not in keep_ids:
+                p.unlink(missing_ok=True)
+                print(f"  [prune] removed orphan file: {p.name}", flush=True)
+
+    max_bytes = int(max_mb * 1024 * 1024)
+    total_bytes = episodes_storage_bytes()
+
+    while len(idx) > MIN_KEEP_EPISODES and (len(idx) > max_eps or total_bytes > max_bytes):
+        oldest = idx.pop()
+        ep_id = oldest["id"]
+        freed = 0
+        for suffix in (".mp3", ".json"):
+            f = EPISODES_DIR / f"{ep_id}{suffix}"
+            if f.exists():
+                freed += f.stat().st_size
+                f.unlink(missing_ok=True)
+        total_bytes = episodes_storage_bytes()
+        removed_ids.append(ep_id)
+        print(
+            f"  [prune] removed {oldest.get('number', ep_id)} ({ep_id}), freed {freed / (1024 * 1024):.2f} MB",
+            flush=True,
+        )
+
+    if removed_ids:
+        INDEX_JSON.write_text(json.dumps(idx, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    print(
+        f"  [storage] {len(idx)} episodes kept, {total_bytes / (1024 * 1024):.2f} MB / {max_mb:.0f} MB limit (max {max_eps} eps)",
+        flush=True,
+    )
+    return removed_ids
+
+
 async def main_async(args):
+    if args.prune_only:
+        print("=== Running storage cleanup check ===", flush=True)
+        removed = prune_old_episodes()
+        if removed:
+            build_feed()
+        return
+
     now_tw = datetime.now(TW_TZ)
     today_str = now_tw.strftime("%Y/%m/%d")
     weekday_zh = ["週一", "週二", "週三", "週四", "週五", "週六", "週日"][now_tw.weekday()]
@@ -617,6 +681,7 @@ async def main_async(args):
         "timings": timings,
     }
     save_episode_and_index(episode)
+    prune_old_episodes()
     build_feed()
     print(f"DONE {ep_num} ({ep_id}): {total_sec:.1f}s | {out_mp3.stat().st_size/1024:.1f} KB", flush=True)
 
@@ -624,6 +689,7 @@ async def main_async(args):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--fetch-only", action="store_true", help="Only test RSS fetching without calling LLM or TTS")
+    parser.add_argument("--prune-only", action="store_true", help="Only prune old episodes exceeding retention limits")
     parser.add_argument("--allow-template", action="store_true", help="Fallback to RSS template script if no LLM API key")
     args = parser.parse_args()
     asyncio.run(main_async(args))

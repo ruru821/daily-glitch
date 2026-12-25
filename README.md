@@ -63,3 +63,22 @@ python3 -m http.server 8080 --directory public
 在 GitHub Repo `Settings → Secrets and variables → Actions → Variables` 新增：
 - `MALE_VOICE`：預設 `zh-CN-YunxiNeural`（可改為 `zh-TW-YunJheNeural`）
 - `FEMALE_VOICE`：預設 `zh-TW-HsiaoChenNeural`（也可改為 `zh-TW-HsiaoYuNeural`）
+
+## 自動清理舊集數（防止 GitHub 空間爆滿）
+
+每天產出新集數時會自動執行**雙層空間保護**：
+
+1. **自動刪除最舊集數**：超過集數或容量上限時，自動刪除最舊的 `.mp3` / `.json`（同步更新 `index.json` 與 `feed.xml`），並清理殘留的孤兒檔案；永遠至少保留最新 **3 集**。
+2. **Git 歷史自動瘦身**：透過 GitHub API 檢查倉庫實際容量；超過上限時自動將 `main` 壓縮成最新快照 commit（`--force-with-lease`），真正釋放被刪除的舊 MP3 歷史紀錄。
+
+可在 GitHub Repo `Settings → Secrets and variables → Actions → Variables` 自訂（皆為選填）：
+- `MAX_EPISODES`：最多保留幾集（預設 **`60`**，約 2 個月）
+- `MAX_EPISODES_MB`：`public/episodes/` 最大容量 MB（預設 **`300`**）
+- `REPO_MAX_MB`：GitHub 倉庫總容量觸發歷史壓縮的門檻 MB（預設 **`500`**）
+- `AUTO_COMPACT_GIT`：設為 `false` 可關閉自動歷史壓縮
+
+也可在本機單獨執行檢查：
+```bash
+python3 scripts/generate_daily.py --prune-only
+```
+

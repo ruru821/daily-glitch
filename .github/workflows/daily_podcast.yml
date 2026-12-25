@@ -51,6 +51,8 @@ jobs:
           OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
           MALE_VOICE: ${{ vars.MALE_VOICE || 'zh-CN-YunxiNeural' }}
           FEMALE_VOICE: ${{ vars.FEMALE_VOICE || 'zh-TW-HsiaoChenNeural' }}
+          MAX_EPISODES: ${{ vars.MAX_EPISODES || '60' }}
+          MAX_EPISODES_MB: ${{ vars.MAX_EPISODES_MB || '300' }}
           SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
         run: python3 scripts/generate_daily.py
 
@@ -58,12 +60,35 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/episodes public/feed.xml public/icons
+          git add -A public/episodes public/feed.xml public/icons
           if ! git diff --cached --quiet; then
             git commit -m "chore: publish daily episode ($(TZ=Asia/Taipei date +%Y-%m-%d))"
             git push
           else
             echo "No changes to commit."
+          fi
+
+      - name: Auto-compact Git history if repo size nears limit
+        if: vars.AUTO_COMPACT_GIT != 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO_MAX_MB: ${{ vars.REPO_MAX_MB || '500' }}
+        run: |
+          SIZE_KB=$(gh api "repos/${{ github.repository }}" --jq '.size')
+          SIZE_MB=$(( (SIZE_KB + 1023) / 1024 ))
+          echo "Current GitHub repo size: ${SIZE_MB} MB (${SIZE_KB} KB) / limit ${REPO_MAX_MB} MB"
+          if [ "$SIZE_MB" -ge "$REPO_MAX_MB" ]; then
+            echo "Repo exceeds ${REPO_MAX_MB} MB — compacting history to reclaim old MP3 blobs..."
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git checkout --orphan compact-main
+            git add -A
+            git commit -m "chore: compact repository history ($(TZ=Asia/Taipei date +%Y-%m-%d))"
+            git branch -D main
+            git branch -m main
+            git push --force-with-lease origin main
+          else
+            echo "Repo size is healthy; no history compaction needed."
           fi
 
   deploy:

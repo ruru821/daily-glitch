@@ -25,6 +25,11 @@ MAX_DURATION_SEC = 600
 TARGET_MIN_CHARS = 1700
 TARGET_MAX_CHARS = 2250
 
+# Automatic storage cleanup / retention limits
+MAX_EPISODES = int(os.getenv("MAX_EPISODES", "60"))         # Keep latest ~2 months
+MAX_EPISODES_MB = float(os.getenv("MAX_EPISODES_MB", "300"))  # Keep public/episodes under 300 MB
+MIN_KEEP_EPISODES = 3                                       # Always protect newest 3 episodes
+
 # Audio synthesis settings
 SAMPLE_RATE = 24000
 MP3_BITRATE = 32000  # 32 kbps mono 24kHz (~1.5 MB per 6 min episode)
