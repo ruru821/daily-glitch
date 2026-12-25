@@ -1,5 +1,23 @@
 [
   {
+    "id": "ep-043-20261225",
+    "number": "EP.043",
+    "date": "2026/12/25",
+    "dayLabel": "週五晨間更新",
+    "title": "AI全面罷工、Meta眼鏡吃鱉，這聖誕節有夠荒謬",
+    "subtitle": "聖誕節快樂！但世界依然沒有變好，AI代理罷工談戀愛、Meta智慧眼鏡在荷蘭被禁，帶你看荒謬的2026年終世界。",
+    "categories": [
+      "intl",
+      "ai"
+    ],
+    "totalSec": 283.23,
+    "newsCount": 5,
+    "accentVar": "--chart-3",
+    "secondaryVar": "--chart-4",
+    "motif": "orbit",
+    "audio": "episodes/ep-043-20261225.mp3"
+  },
+  {
     "id": "ep-042",
     "number": "EP.042",
     "date": "2026/12/25",
