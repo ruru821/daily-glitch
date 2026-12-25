@@ -175,7 +175,7 @@ def build_script_prompt(candidates: list[dict], today_str: str, ep_num: str) -> 
   - 懂一點科技與國際局勢，但不是在背百科全書或裝專家，而是像午休買完便當、或下班喝杯啤酒跟同事聊「欸你今天看到那個了沒」。
 - 常用自然台灣口語：「老實說」「講白的」「坦白講」「欸不是」「我看到這則真的笑出來」「你各位上班族應該很有感」「這根本我們公司日常」「講完新聞我來嘴一下」「個人淺見啦」「重點是……」「真的沒在開玩笑」「好啦講認真的」。
 - 句子要**自然連貫、像真人在麥克風前順順聊天**，不要把每句都切得太碎、也不要堆滿句號（減少 AI 朗讀頓感）；可以自然用逗號跟口語連接詞（啊結果咧、所以我就想、換個角度看）。
-- 嚴禁中國用語（視頻、軟件、網絡、信息、立馬、小夥伴、絕絕子、破防、吃瓜、內捲、寶子、給力、顏值），不要寫「哈哈哈哈」「呵呵」「嗯哼」等書面笑聲，不要翻譯腔。
+- 嚴禁中國用語（視頻、軟件、網絡、信息、立馬、小夥伴、絕絕子、破防、吃瓜、內捲、寶子、給力、顏值），嚴禁簡體字（例如：则、为、发、这、对、说、让），不要寫「哈哈哈哈」「呵呵」「嗯哼」等書面笑聲，不要翻譯腔，也不要硬塞尷尬的假口誤梗（例如故意唸錯詞再說「啊不是」）。
 - 幽默吐槽針對事件荒謬處、大企業話術與人性矛盾，嚴禁仇恨言論、歧視字眼、造謠或惡意人身攻擊。
 
 【每則新聞的固定結構（超重要！）】
@@ -663,11 +663,31 @@ def norm_chars(text: str) -> str:
     return re.sub(r"[\s，。！？、；：,.!?;:\"'「」『』（）()—\-]+", "", text).lower()
 
 
-async def _collect_stream(text: str, voice: str, rate: str) -> tuple[bytearray, list[tuple[float, float, str]]]:
+async def _collect_stream(
+    text: str,
+    voice: str,
+    rate: str,
+    first_timeout: float = 30.0,
+    idle_timeout: float = 35.0,
+    total_timeout: float = 420.0,
+) -> tuple[bytearray, list[tuple[float, float, str]]]:
+    """Stream audio from edge-tts using per-chunk stall timeouts instead of killing healthy slow streams."""
+    loop = asyncio.get_running_loop()
+    t0 = loop.time()
     comm = edge_tts.Communicate(text=text, voice=voice, rate=rate)
     audio = bytearray()
     marks: list[tuple[float, float, str]] = []
-    async for chunk in comm.stream():
+    aiter = comm.stream().__aiter__()
+    while True:
+        elapsed = loop.time() - t0
+        if elapsed >= total_timeout:
+            raise TimeoutError(f"Total stream time exceeded {total_timeout:.0f}s (got {len(audio)}B)")
+        wait = first_timeout if not audio else idle_timeout
+        wait = min(wait, max(1.0, total_timeout - elapsed))
+        try:
+            chunk = await asyncio.wait_for(aiter.__anext__(), timeout=wait)
+        except StopAsyncIteration:
+            break
         if chunk["type"] == "audio":
             audio.extend(chunk["data"])
         elif chunk["type"] == "SentenceBoundary":
@@ -675,24 +695,47 @@ async def _collect_stream(text: str, voice: str, rate: str) -> tuple[bytearray, 
     return audio, marks
 
 
-async def synth_batch(lines_text: list[str], speaker: str, out_mp3: Path) -> list[tuple[float, float, str]]:
-    """Synthesize a compact batch (~750 chars) in one edge-tts stream with timeout & retry."""
+async def synth_batch(lines_text: list[str], speaker: str, out_mp3: Path) -> tuple[list[tuple[float, float, str]], str]:
+    """Synthesize a batch in one edge-tts stream, preferring configured zh-TW voice with smart retries."""
     voice = FEMALE_VOICE if speaker == "F" else MALE_VOICE
     rate = FEMALE_RATE if speaker == "F" else MALE_RATE
     joined = "\n\n".join(lines_text)
+    loop = asyncio.get_running_loop()
 
-    max_attempts = 8
-    for attempt in range(max_attempts):
+    primary_attempts = 12
+    fallback_voice = "zh-CN-YunxiNeural" if speaker != "F" else FEMALE_VOICE
+    voices_plan = [voice] * primary_attempts + [fallback_voice, fallback_voice]
+    total_attempts = len(voices_plan)
+
+    for attempt, use_voice in enumerate(voices_plan):
+        t0 = loop.time()
+        if attempt == primary_attempts and use_voice != voice:
+            print(f"  [tts WARNING] {voice} failed {primary_attempts} times; trying fallback {use_voice}", flush=True)
         try:
-            use_voice = voice if attempt < 6 else ("zh-CN-YunxiNeural" if speaker != "F" else FEMALE_VOICE)
-            audio, marks = await asyncio.wait_for(_collect_stream(joined, use_voice, rate), timeout=70)
+            audio, marks = await _collect_stream(joined, use_voice, rate)
+            elapsed = loop.time() - t0
             if len(audio) > 1500 and marks:
                 out_mp3.write_bytes(bytes(audio))
-                print(f"  [tts batch ok] ({speaker} / {use_voice} @ {rate}): {len(lines_text)} lines ({len(joined)} chars), {len(marks)} marks, {len(audio)//1024}KB", flush=True)
-                return marks
+                print(
+                    f"  [tts batch ok] ({speaker} / {use_voice} @ {rate}): "
+                    f"{len(lines_text)} lines ({len(joined)} chars), {len(marks)} marks, "
+                    f"{len(audio)//1024}KB in {elapsed:.1f}s",
+                    flush=True,
+                )
+                return marks, use_voice
+            print(
+                f"  [tts batch empty {attempt+1}/{total_attempts}] ({speaker}/{use_voice}): "
+                f"{len(audio)}B, {len(marks)} marks in {elapsed:.1f}s",
+                flush=True,
+            )
         except Exception as e:
-            print(f"  [tts batch retry {attempt+1}/{max_attempts}] ({speaker}): {type(e).__name__}", flush=True)
-            await asyncio.sleep(min(2.0, 0.6 * (attempt + 1)))
+            elapsed = loop.time() - t0
+            print(
+                f"  [tts batch retry {attempt+1}/{total_attempts}] ({speaker}/{use_voice}): "
+                f"{type(e).__name__} after {elapsed:.1f}s",
+                flush=True,
+            )
+        await asyncio.sleep(min(1.0, 0.4 + 0.1 * attempt))
     raise RuntimeError(f"Batched TTS failed for speaker {speaker}")
 
 
@@ -728,26 +771,26 @@ def slice_batch_pcm(full_pcm: list[int], marks: list[tuple[float, float, str]], 
     return slices if len(slices) == len(lines_text) else None
 
 
-async def synth_line(text: str, speaker: str, out_path: Path):
+async def synth_line(text: str, speaker: str, out_path: Path) -> str:
     voice = FEMALE_VOICE if speaker == "F" else MALE_VOICE
     rate = FEMALE_RATE if speaker == "F" else MALE_RATE
     clean = clean_for_tts(text)
     fallback_voice = "zh-CN-YunxiNeural" if speaker != "F" else FEMALE_VOICE
 
     for attempt in range(8):
+        use_voice = voice if attempt < 6 else fallback_voice
         try:
-            use_voice = voice if attempt < 5 else fallback_voice
-            comm = edge_tts.Communicate(text=clean, voice=use_voice, rate=rate)
-            await asyncio.wait_for(comm.save(str(out_path)), timeout=40)
-            if out_path.exists() and out_path.stat().st_size > 1000:
-                return
+            audio, _ = await _collect_stream(clean, use_voice, rate, first_timeout=25.0, idle_timeout=25.0, total_timeout=150.0)
+            if len(audio) > 1000:
+                out_path.write_bytes(bytes(audio))
+                return use_voice
         except Exception as e:
-            print(f"  [tts retry {attempt+1}] ({speaker}): {type(e).__name__}", flush=True)
-            await asyncio.sleep(min(2.0, 0.6 * (attempt + 1)))
+            print(f"  [tts retry {attempt+1}/8] ({speaker}/{use_voice}): {type(e).__name__}", flush=True)
+            await asyncio.sleep(min(1.0, 0.4 + 0.1 * attempt))
     raise RuntimeError(f"TTS failed for line: {clean[:30]}")
 
 
-def chunk_by_chars(indices: list[int], texts: list[str], max_chars: int = 750) -> list[tuple[list[int], list[str]]]:
+def chunk_by_chars(indices: list[int], texts: list[str], max_chars: int = 1250) -> list[tuple[list[int], list[str]]]:
     batches: list[tuple[list[int], list[str]]] = []
     cur_i: list[int] = []
     cur_t: list[str] = []
@@ -764,33 +807,36 @@ def chunk_by_chars(indices: list[int], texts: list[str], max_chars: int = 750) -
     return batches
 
 
-async def render_episode_audio(lines: list[dict], out_mp3: Path, tmp_dir: Path) -> tuple[float, list[dict]]:
+async def render_episode_audio(lines: list[dict], out_mp3: Path, tmp_dir: Path) -> tuple[float, list[dict], list[str]]:
     tmp_dir.mkdir(parents=True, exist_ok=True)
     line_pcms: dict[int, list[int]] = {}
+    voices_used: list[str] = []
 
-    # Batch by speaker and character budget (<=750 chars) for fast reliable streaming
+    # Batch by speaker (<=1250 chars -> ~2 batches total for a 6-8 min solo episode)
+    # Fewer WebSocket handshakes dramatically reduces zh-TW-YunJheNeural connection drops.
     for spk in ("M", "F"):
         indices = [i for i, l in enumerate(lines) if l["speaker"] == spk]
         if not indices:
             continue
         texts = [clean_for_tts(lines[i]["text"]) for i in indices]
-        for b_num, (b_idx, b_txt) in enumerate(chunk_by_chars(indices, texts, max_chars=750)):
+        for b_num, (b_idx, b_txt) in enumerate(chunk_by_chars(indices, texts, max_chars=1250)):
             batch_mp3 = tmp_dir / f"batch_{spk}_{b_num}.mp3"
-            try:
-                marks = await synth_batch(b_txt, spk, batch_mp3)
-                full_pcm = decode_mp3_to_pcm(batch_mp3)
-                sliced = slice_batch_pcm(full_pcm, marks, b_txt)
-                if sliced is not None:
-                    for orig_i, seg_pcm in zip(b_idx, sliced):
-                        line_pcms[orig_i] = seg_pcm
-                    continue
-                print(f"  [tts warn] batch slice mismatch for {spk}, falling back per-line", flush=True)
-            except Exception as e:
-                print(f"  [tts warn] batch failed for {spk} ({e}), falling back per-line", flush=True)
+            marks, used_voice = await synth_batch(b_txt, spk, batch_mp3)
+            full_pcm = decode_mp3_to_pcm(batch_mp3)
+            sliced = slice_batch_pcm(full_pcm, marks, b_txt)
+            if sliced is not None:
+                if used_voice not in voices_used:
+                    voices_used.append(used_voice)
+                for orig_i, seg_pcm in zip(b_idx, sliced):
+                    line_pcms[orig_i] = seg_pcm
+                continue
 
+            print(f"  [tts warn] batch slice mismatch for {spk}, falling back per-line", flush=True)
             for orig_i, seg_txt in zip(b_idx, b_txt):
                 seg_path = tmp_dir / f"{orig_i:03d}.mp3"
-                await synth_line(seg_txt, spk, seg_path)
+                lv = await synth_line(seg_txt, spk, seg_path)
+                if lv not in voices_used:
+                    voices_used.append(lv)
                 line_pcms[orig_i] = trim_silence(decode_mp3_to_pcm(seg_path))
 
     # Smooth internal AI pauses across every line for natural human flow
@@ -830,7 +876,7 @@ async def render_episode_audio(lines: list[dict], out_mp3: Path, tmp_dir: Path) 
     all_pcm.extend(make_silence(0.35))
     all_pcm.extend(make_chime("outro"))
     encode_pcm_to_mp3(all_pcm, out_mp3)
-    return round(len(all_pcm) / SAMPLE_RATE, 3), timings
+    return round(len(all_pcm) / SAMPLE_RATE, 3), timings, voices_used
 
 
 # ---------------------------------------------------------------------------
@@ -937,6 +983,26 @@ async def main_async(args):
             build_feed()
         return
 
+    if args.rerender_episode:
+        ep_path = Path(args.rerender_episode)
+        if not ep_path.exists():
+            raise FileNotFoundError(f"Episode JSON not found: {ep_path}")
+        episode = json.loads(ep_path.read_text(encoding="utf-8"))
+        ep_id = episode["id"]
+        ep_num = episode["number"]
+        lines = episode["lines"]
+        out_mp3 = EPISODES_DIR / f"{ep_id}.mp3"
+        tmp_dir = Path("/tmp/daily_glitch_tts") / f"{ep_id}_rerender"
+        print(f"=== Re-rendering {ep_num} ({ep_id}) with {MALE_VOICE} @ {MALE_RATE} ===", flush=True)
+        total_sec, timings, voices_used = await render_episode_audio(lines, out_mp3, tmp_dir)
+        episode["totalSec"] = total_sec
+        episode["timings"] = timings
+        episode["voices"] = voices_used
+        save_episode_and_index(episode)
+        build_feed()
+        print(f"DONE RERENDER {ep_num} ({ep_id}): {total_sec:.1f}s | voices={voices_used} | {out_mp3.stat().st_size/1024:.1f} KB", flush=True)
+        return
+
     now_tw = datetime.now(TW_TZ)
     today_str = now_tw.strftime("%Y/%m/%d")
     weekday_zh = ["週一", "週二", "週三", "週四", "週五", "週六", "週日"][now_tw.weekday()]
@@ -971,7 +1037,7 @@ async def main_async(args):
 
     out_mp3 = EPISODES_DIR / f"{ep_id}.mp3"
     tmp_dir = Path("/tmp/daily_glitch_tts") / ep_id
-    total_sec, timings = await render_episode_audio(lines, out_mp3, tmp_dir)
+    total_sec, timings, voices_used = await render_episode_audio(lines, out_mp3, tmp_dir)
 
     episode = {
         "id": ep_id,
@@ -982,6 +1048,7 @@ async def main_async(args):
         "subtitle": script["subtitle"],
         "categories": script.get("categories", ["intl", "ai"]),
         "totalSec": total_sec,
+        "voices": voices_used,
         "accentVar": accents[m_idx][0],
         "secondaryVar": accents[m_idx][1],
         "motif": motifs[m_idx],
@@ -993,7 +1060,7 @@ async def main_async(args):
     save_episode_and_index(episode)
     prune_old_episodes()
     build_feed()
-    print(f"DONE {ep_num} ({ep_id}): {total_sec:.1f}s | {out_mp3.stat().st_size/1024:.1f} KB", flush=True)
+    print(f"DONE {ep_num} ({ep_id}): {total_sec:.1f}s | voices={voices_used} | {out_mp3.stat().st_size/1024:.1f} KB", flush=True)
 
 
 def main():
@@ -1001,6 +1068,7 @@ def main():
     parser.add_argument("--fetch-only", action="store_true", help="Only test RSS fetching without calling LLM or TTS")
     parser.add_argument("--prune-only", action="store_true", help="Only prune old episodes exceeding retention limits")
     parser.add_argument("--allow-template", action="store_true", help="Fallback to RSS template script if no LLM API key")
+    parser.add_argument("--rerender-episode", default="", help="Re-synthesize audio for an existing episode JSON path")
     args = parser.parse_args()
     asyncio.run(main_async(args))
 

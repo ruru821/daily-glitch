@@ -5,6 +5,11 @@ on:
     # 每天台灣時間 (UTC+8) 07:00 = UTC 23:00 (前一日)
     - cron: "0 23 * * *"
   workflow_dispatch:
+    inputs:
+      rerender_episode:
+        description: "Optional episode JSON path to re-synthesize audio only (e.g. public/episodes/ep-047-20261225.json)"
+        required: false
+        type: string
   push:
     branches: ["main"]
     paths:
@@ -24,6 +29,7 @@ jobs:
   generate:
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -56,7 +62,13 @@ jobs:
           MAX_EPISODES: ${{ vars.MAX_EPISODES || '60' }}
           MAX_EPISODES_MB: ${{ vars.MAX_EPISODES_MB || '300' }}
           SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
-        run: python3 scripts/generate_daily.py
+          RERENDER_EPISODE: ${{ inputs.rerender_episode }}
+        run: |
+          if [ -n "$RERENDER_EPISODE" ]; then
+            python3 scripts/generate_daily.py --rerender-episode "$RERENDER_EPISODE"
+          else
+            python3 scripts/generate_daily.py
+          fi
 
       - name: Commit & push new episode
         run: |
