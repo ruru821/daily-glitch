@@ -208,26 +208,94 @@ def extract_json_object(text: str) -> dict:
     return json.loads(text[start:end + 1])
 
 
+def discover_gemini_flash_models(api_key: str) -> list[str]:
+    """Query the Gemini API for active Flash models supporting generateContent."""
+    try:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}"
+        with urllib.request.urlopen(url, timeout=20) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        found = []
+        for m in data.get("models", []):
+            name = (m.get("name") or "").replace("models/", "")
+            methods = m.get("supportedGenerationMethods") or []
+            if "generateContent" not in methods:
+                continue
+            low = name.lower()
+            if "flash" in low and not any(skip in low for skip in ("image", "tts", "audio", "live", "embedding", "2.0", "2.5", "1.5")):
+                found.append(name)
+        return sorted(found, reverse=True)
+    except Exception as e:
+        print(f"  [gemini warn] model discovery failed: {e}", flush=True)
+        return []
+
+
 def call_gemini(prompt: str, api_key: str) -> dict:
-    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-    payload = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {
-            "temperature": 0.85,
-            "responseMimeType": "application/json",
-        },
-    }
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=90) as resp:
-        body = json.loads(resp.read().decode("utf-8"))
-    raw_text = body["candidates"][0]["content"]["parts"][0]["text"]
-    return extract_json_object(raw_text)
+    env_model = os.getenv("GEMINI_MODEL", "").strip()
+    candidates = []
+    if env_model:
+        candidates.append(env_model)
+    for m in ("gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash"):
+        if m not in candidates:
+            candidates.append(m)
+
+    last_err = None
+    tried = set()
+    attempt_discovery = True
+
+    idx = 0
+    while idx < len(candidates):
+        model = candidates[idx]
+        idx += 1
+        if model in tried:
+            continue
+        tried.add(model)
+
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        for gen_cfg in (
+            {"responseMimeType": "application/json", "temperature": 0.85},
+            {"responseMimeType": "application/json"},
+        ):
+            payload = {
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": gen_cfg,
+            }
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            try:
+                print(f"  [gemini] trying model: {model}", flush=True)
+                with urllib.request.urlopen(req, timeout=90) as resp:
+                    body = json.loads(resp.read().decode("utf-8"))
+                raw_text = body["candidates"][0]["content"]["parts"][0]["text"]
+                return extract_json_object(raw_text)
+            except urllib.error.HTTPError as e:
+                err_body = ""
+                try:
+                    err_body = e.read().decode("utf-8", errors="ignore")[:300]
+                except Exception:
+                    pass
+                print(f"  [gemini warn] {model} HTTP {e.code}: {err_body}", flush=True)
+                last_err = RuntimeError(f"Gemini {model} HTTP {e.code}: {err_body}")
+                if e.code == 400 and "temperature" in gen_cfg:
+                    # Retry same model without temperature in case newer model disallows it
+                    continue
+                break
+            except Exception as e:
+                print(f"  [gemini warn] {model} error: {e}", flush=True)
+                last_err = e
+                break
+
+        if idx >= len(candidates) and attempt_discovery:
+            attempt_discovery = False
+            discovered = [m for m in discover_gemini_flash_models(api_key) if m not in tried]
+            if discovered:
+                print(f"  [gemini] discovered models: {discovered[:6]}", flush=True)
+                candidates.extend(discovered[:6])
+
+    raise last_err or RuntimeError("All Gemini models failed.")
 
 
 def call_openai_compat(prompt: str, api_key: str) -> dict:
