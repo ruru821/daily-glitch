@@ -51,7 +51,7 @@ def build_feed(site_url: str | None = None) -> Path:
 
         news_lines = []
         for st in ep.get("stories", []):
-            if st.get("id", 0) >= 1 and st.get("id", 0) <= 5:
+            if st.get("key") not in ("intro", "outro") and st.get("category") not in ("開場", "收尾"):
                 src = st.get("source", "")
                 news_lines.append(f"• [{st.get('category', '')}] {st.get('title', '')}（{src}）")
         notes_text = ep.get("subtitle", "") + ("\n\n本集重點：\n" + "\n".join(news_lines) if news_lines else "")

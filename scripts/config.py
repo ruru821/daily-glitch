@@ -11,7 +11,7 @@ FEED_XML = PUBLIC_DIR / "feed.xml"
 SHOW = {
     "title": "加減聽E下",
     "english_title": "加減聽E下",
-    "description": "每天 6–8 分鐘、最多 5 則國際與科技新聞。由 30–40 歲台灣科技宅「萬年」先幫你把新聞講清楚，再用上班族幽默視角嘴兩句。",
+    "description": "每天 6–8 分鐘，精選熱門國際新聞 4 則、科技新聞 3 則，壓軸 1 則台灣新聞。由 30–40 歲台灣科技宅「萬年」先報新聞，再丟一句 20 字內的幽默淺見。",
     "author": "萬年",
     "language": "zh-tw",
     "category": "News",
@@ -20,11 +20,15 @@ SHOW = {
     "site_url": os.getenv("SITE_URL", "https://example.github.io/daily-glitch").rstrip("/"),
 }
 
-MAX_STORIES = 5
+MIN_INTL_STORIES = 4
+TECH_STORIES = 3
+TAIWAN_STORIES = 1
+MAX_STORIES = 8          # 4+ hottest intl + ~3 tech + 1 Taiwan finale
+MAX_INSIGHT_CHARS = 20   # Keep 萬年's personal take punchy within 20 chars
 MAX_DURATION_SEC = 600
 TARGET_MIN_CHARS = 2400
-TARGET_MAX_CHARS = 3000  # Measured YunJhe @ +0% (6.68 chars/s) + DSP + 3s intro/outro ≈ 6:15–7:45
-TARGET_MIN_LINES = 12    # 5 stories × (news + insight) + intro + outro
+TARGET_MAX_CHARS = 3000  # Measured YunJhe @ +0% (6.68 chars/s) + DSP + 3s intro/outro + 9 chimes ≈ 6:15–7:45
+TARGET_MIN_LINES = 18    # 8 stories × (news + <=20-char insight) + intro + outro
 
 # Automatic storage cleanup / retention limits
 MAX_EPISODES = int(os.getenv("MAX_EPISODES", "60"))         # Keep latest ~2 months
@@ -43,7 +47,8 @@ FEMALE_RATE = os.getenv("FEMALE_RATE", "+35%")
 
 # RSS news sources (no API key needed)
 RSS_FEEDS = [
-    # International
+    # International (top / trending first)
+    {"name": "Google News 國際", "category": "國際", "url": "https://news.google.com/rss/headlines/section/topic/WORLD?hl=zh-TW&gl=TW&ceid=TW:zh-Hant"},
     {"name": "BBC World", "category": "國際", "url": "https://feeds.bbci.co.uk/news/world/rss.xml"},
     {"name": "The Guardian World", "category": "國際", "url": "https://www.theguardian.com/world/rss"},
     {"name": "DW World", "category": "國際", "url": "https://rss.dw.com/rdf/rss-en-world"},
@@ -52,4 +57,10 @@ RSS_FEEDS = [
     {"name": "The Verge", "category": "科技", "url": "https://www.theverge.com/rss/index.xml"},
     {"name": "Ars Technica", "category": "科技", "url": "https://feeds.arstechnica.com/arstechnica/index"},
     {"name": "iThome 新聞", "category": "科技", "url": "https://www.ithome.com.tw/rss"},
+    # Taiwan finale (unrestricted topic: politics / society / life / economy / etc.)
+    {"name": "Google News 台灣", "category": "台灣", "url": "https://news.google.com/rss?hl=zh-TW&gl=TW&ceid=TW:zh-Hant"},
+    {"name": "公視新聞網 PTS", "category": "台灣", "url": "https://news.pts.org.tw/xml/newsfeed.xml"},
+    {"name": "中央社 CNA 政治", "category": "台灣", "url": "https://feeds.feedburner.com/rsscna/politics"},
+    {"name": "中央社 CNA 生活", "category": "台灣", "url": "https://feeds.feedburner.com/rsscna/lifehealth"},
+    {"name": "中央社 CNA 社會", "category": "台灣", "url": "https://feeds.feedburner.com/rsscna/local"},
 ]

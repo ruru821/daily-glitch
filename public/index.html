@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="每天早上 10 分鐘內、最多 5 則國際與科技新聞。由萬年與富貴雙人幽默嘲諷對談。" />
+  <meta name="description" content="每天 6–8 分鐘，精選熱門國際新聞 4 則、科技新聞 3 則，壓軸 1 則台灣新聞。由 30–40 歲台灣科技宅「萬年」先報新聞，再丟一句 20 字內的幽默淺見。" />
   <meta name="theme-color" content="#16181d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="加減聽E下" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="alternate" type="application/rss+xml" title="加減聽E下 Podcast RSS" href="feed.xml" />
-  <link rel="stylesheet" href="styles.css?v=6" />
-  <title>加減聽E下 — 每日 6–8 分鐘國際×科技 Podcast</title>
+  <link rel="stylesheet" href="styles.css?v=7" />
+  <title>加減聽E下 — 每日 6–8 分鐘國際×科技×台灣 Podcast</title>
 </head>
 <body>
   <header class="site-header">
@@ -20,7 +20,7 @@
         <div class="brand-mark"><img src="icons/icon-192.png" alt="加減聽E下" /></div>
         <div>
           <h1 class="brand-title">加減聽E下</h1>
-          <p class="brand-sub">每天 5 則 · 6–8 分鐘 · 萬年</p>
+          <p class="brand-sub">4 國際 · 3 科技 · 1 台灣壓軸 · 萬年</p>
         </div>
       </div>
       <div class="header-actions">
@@ -48,13 +48,13 @@
           <img src="icons/icon-512.png" alt="節目封面" />
           <div class="cover-badge mono-num">
             <span id="epNumBadge">EP.--</span>
-            <span id="epCapBadge">≤ 10:00</span>
+            <span id="epCapBadge">6–8 分鐘</span>
           </div>
         </div>
         <div>
           <div class="ep-meta">
             <span id="epDate" class="mono-num">載入中...</span>
-            <span id="epStoryCount" class="pill">5 則新聞</span>
+            <span id="epStoryCount" class="pill">8 則新聞</span>
             <span id="epTotalBadge" class="pill pill-accent mono-num">00:00</span>
           </div>
           <h2 id="epTitle" class="ep-title">正在載入最新單集...</h2>
@@ -67,7 +67,7 @@
                 <span id="nowWho">準備播放</span>
                 <span id="nowChapter" class="mono-num" style="color:var(--muted)">開場</span>
               </div>
-              <div id="nowPreview" class="now-line-preview">按下播放收聽萬年報今天五則新聞與吐槽</div>
+              <div id="nowPreview" class="now-line-preview">按下播放收聽萬年報熱門國際、科技與台灣壓軸新聞</div>
             </div>
           </div>
 
@@ -114,7 +114,7 @@
         <div>
           <div class="section-head">
             <div>
-              <h2>節目逐字稿（新聞 → 吐槽見解）</h2>
+              <h2>節目逐字稿（新聞 → 20 字內淺見）</h2>
               <p>點擊任一段跳轉播放，右側按鈕可收藏吐槽金句</p>
             </div>
             <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer;">
@@ -182,8 +182,8 @@
           <div class="section-head"><h2>每日全自動更新流程</h2></div>
           <ol style="font-size:13px;color:var(--muted);padding-left:18px;margin:0;display:flex;flex-direction:column;gap:8px;">
             <li><strong>07:00（台灣時間）</strong> GitHub Actions 排程自動啟動。</li>
-            <li>抓取 BBC World、The Guardian、DW、TechCrunch、The Verge、Ars Technica 與 iThome RSS。</li>
-            <li>呼叫 Gemini API 挑出最多 5 則新聞並寫成科技宅先報新聞再吐槽的單人腳本。</li>
+            <li>抓取 Google News 國際/台灣、BBC、Guardian、DW、TechCrunch、The Verge、Ars Technica、iThome、公視與中央社 RSS。</li>
+            <li>呼叫 Gemini API 選出<strong>熱門國際 4 則＋科技 3 則＋壓軸台灣 1 則</strong>，每則先報新聞再補一句 <strong>20 字內個人淺見</strong>。</li>
             <li>透過 <code>edge-tts</code> + <code>PyAV</code> 合成萬年男聲 MP3 與 3 秒片頭／片尾曲。</li>
             <li>自動更新網站 <code>index.json</code>、<code>feed.xml</code> 並部署到 GitHub Pages。</li>
           </ol>
@@ -210,6 +210,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

@@ -39,14 +39,18 @@ from config import (
     MALE_VOICE,
     MAX_EPISODES,
     MAX_EPISODES_MB,
+    MAX_INSIGHT_CHARS,
     MAX_STORIES,
+    MIN_INTL_STORIES,
     MIN_KEEP_EPISODES,
     MP3_BITRATE,
     RSS_FEEDS,
     SAMPLE_RATE,
+    TAIWAN_STORIES,
     TARGET_MAX_CHARS,
     TARGET_MIN_CHARS,
     TARGET_MIN_LINES,
+    TECH_STORIES,
 )
 
 TW_TZ = timezone(timedelta(hours=8))
@@ -132,7 +136,7 @@ def load_recent_titles(max_eps: int = 7) -> set[str]:
 
 def fetch_candidate_news(feeds: list[dict] = RSS_FEEDS) -> list[dict]:
     recent = load_recent_titles()
-    intl_pool, tech_pool = [], []
+    intl_pool, tech_pool, tw_pool = [], [], []
     for feed in feeds:
         try:
             raw = fetch_url(feed["url"])
@@ -144,13 +148,15 @@ def fetch_candidate_news(feeds: list[dict] = RSS_FEEDS) -> list[dict]:
                     continue
                 if feed["category"] == "國際":
                     intl_pool.append(it)
+                elif feed["category"] == "台灣":
+                    tw_pool.append(it)
                 else:
                     tech_pool.append(it)
         except Exception as e:
             print(f"  [rss warn] {feed['name']} skipped: {e}", flush=True)
 
-    # Return a balanced candidate pool (international + tech)
-    candidates = intl_pool[:12] + tech_pool[:14]
+    # Return balanced candidate pool across all three sections
+    candidates = intl_pool[:16] + tech_pool[:12] + tw_pool[:12]
     if not candidates:
         raise RuntimeError("No RSS news items fetched from any source.")
     return candidates
@@ -179,18 +185,28 @@ def build_script_prompt(candidates: list[dict], today_str: str, ep_num: str) -> 
 - 幽默吐槽針對事件荒謬處、大企業話術與人性矛盾，嚴禁仇恨言論、歧視字眼、造謠或惡意人身攻擊。
 
 【每則新聞的固定結構（超重要！）】
-每一則新聞都必須分成**清楚的前後兩段（或兩到三段）**：
-1. **先講述新聞本身（`tag: "新聞"`）**：用清楚、好懂的台灣口語把發生什麼事、關鍵背景、數字與影響講明白，先讓聽眾聽懂事件。
-2. **再給幽默見解／吐槽（`tag: "吐槽"` 或 `"見解"`）**：用 30～40 歲台灣科技宅／上班族的視角，結合職場日常、感情／生活比喻、科技業苦水，給一段有梗又戳中痛點的點評。
+每一則新聞都必須分成**清楚的前後兩段**：
+1. **先講述新聞本身（`tag: "新聞"`）**：用清楚、好懂、紮實的台灣口語把發生什麼事、關鍵背景、數字與影響講明白（每則約 **260～330 字**）。
+2. **再給一句個人淺見（`tag: "淺見"`）**：**嚴格限制在 {MAX_INSIGHT_CHARS} 個字以內（含標點，絕不可超過 {MAX_INSIGHT_CHARS} 字！）**。要像 Threads 30～40 歲台灣科技宅／上班族順口丟出的一句冷吐槽，精準、好笑、一針見血，不要拖泥帶水。
+   - 合格範例（都在 20 字內）：
+     - `這進度比我們家後端修 bug 還慢。`（17 字）
+     - `翻譯一下：先漲價，功能明年再說。`（16 字）
+     - `講白了，又是叫基層繼續共體時艱。`（16 字）
+     - `主管最愛把這種半成品叫作里程碑。`（16 字）
+
+【硬性選題與順序規格（共 {MAX_STORIES} 則，務必嚴格遵守！）】
+從下方候選新聞選出 **總共 {MAX_STORIES} 則**，並嚴格照此順序排列：
+1. **第 1～{MIN_INTL_STORIES} 則（最少 {MIN_INTL_STORIES} 則）— 熱度最高的國際新聞**（`category: "國際"`）：優先挑選最受全球矚目、影響最大、討論度最高的國際重大新聞（參考 Google News 國際 / BBC / Guardian / DW 排序）。
+2. **第 {MIN_INTL_STORIES + 1}～{MIN_INTL_STORIES + TECH_STORIES} 則（約 {TECH_STORIES} 則）— 科技與 AI 新聞**（`category: "科技"` 或 `"AI"`）：挑最有話題或跟日常/職場最相關的科技新聞。
+3. **壓軸第 {MAX_STORIES} 則（{TAIWAN_STORIES} 則）— 台灣新聞**（`category: "台灣"`）：**不限領域**（政治、社會、民生、天氣、經濟、生活、交通皆可），挑今天台灣最有討論度的一則當壓軸！
 
 【硬性長度規格：務必落在 6～8 分鐘！】
-1. 從下方候選新聞精選最有料的 **{MAX_STORIES} 則**（國際 + 科技/AI 都要涵蓋，例如 2 國際 + 3 科技，或 3 國際 + 2 科技）。
-2. **全集總字數必須落在 {TARGET_MIN_CHARS}～{TARGET_MAX_CHARS} 個中文字**（`zh-TW-YunJheNeural @ +0%` 實測約 6.6 字/秒，含自然換氣與片頭片尾 3 秒剛好 **6:15～7:45**）。
-3. `speaker` **全部固定為 `"M"`**（單人男聲萬年），整集共約 **12～18 段**：
-   - `chapter: 0`（開場 1 段，約 110～150 字）：跟大家打招呼、簡單帶出今天《加減聽E下》要聊哪 5 則方向。
-   - `chapter: 1`～`5`（每則新聞 **2～3 段**，每則合計約 **450～550 字**）：先講新聞（`tag: "新聞"`，約 220～270 字）→ 再講見解吐槽（`tag: "吐槽"`，約 220～280 字）。
-   - `chapter: 6`（收尾 1 段，約 90～130 字）：收尾、上班/下班加油、預告明天見。
-4. 嚴格忠於下方新聞事實，不可捏造數字或沒發生的事；保留正確來源媒體與原始連結。
+1. **全集總字數必須落在 {TARGET_MIN_CHARS}～{TARGET_MAX_CHARS} 個中文字**（`zh-TW-YunJheNeural @ +0%` 實測約 6.6 字/秒，含自然換氣、章節叮聲與片頭片尾 3 秒剛好 **6:15～7:45**）。
+2. `speaker` **全部固定為 `"M"`**（單人男聲萬年），整集共 **{TARGET_MIN_LINES} 段**：
+   - `chapter: 0`（開場 1 段，約 90～130 字）：打招呼、簡短帶出今天《加減聽E下》有 4 則熱門國際、3 則科技，最後壓軸 1 則台灣新聞。
+   - `chapter: 1`～`{MAX_STORIES}`（每則剛好 **2 段**）：1 段 `tag: "新聞"`（約 260～330 字）＋ 1 段 `tag: "淺見"`（**嚴格 ≤ {MAX_INSIGHT_CHARS} 字**）。
+   - `chapter: {MAX_STORIES + 1}`（收尾 1 段，約 80～110 字）：收尾、上班/下班加油、預告明天見。
+3. 嚴格忠於下方新聞事實，不可捏造數字或沒發生的事；保留正確來源媒體與原始連結。
 
 【候選新聞素材】
 {news_text}
@@ -198,17 +214,18 @@ def build_script_prompt(candidates: list[dict], today_str: str, ep_num: str) -> 
 【輸出格式：僅輸出純 JSON，不要加任何 markdown 說明文字】
 {{
   "title": "像脆上 30-40 歲上班族會轉發的幽默短標題（18字內）",
-  "subtitle": "一句話總結今天 5 則重點（55字內）",
-  "categories": ["intl", "ai"],
+  "subtitle": "一句話總結今天 4 國際、3 科技與 1 台灣壓軸重點（60字內）",
+  "categories": ["intl", "tech", "tw"],
   "stories": [
     {{ "id": 0, "key": "intro", "category": "開場", "short": "開場", "title": "開場：{today_str} 加減聽E下", "summary": "...", "source": "加減聽E下", "sourceDate": "{today_str}", "url": "" }},
-    {{ "id": 1, "key": "s1", "category": "國際或科技或AI或財經", "short": "4至6字短標", "title": "繁中新聞標題", "summary": "一句幽默摘要", "source": "原始媒體名稱", "sourceDate": "{today_str}", "url": "原始新聞連結" }},
-    {{ "id": 6, "key": "outro", "category": "收尾", "short": "收尾", "title": "收尾", "summary": "...", "source": "萬年", "sourceDate": "{today_str}", "url": "" }}
+    {{ "id": 1, "key": "s1", "category": "國際", "short": "4至6字短標", "title": "繁中新聞標題", "summary": "一句幽默摘要", "source": "原始媒體名稱", "sourceDate": "{today_str}", "url": "原始新聞連結" }},
+    {{ "id": {MAX_STORIES}, "key": "s{MAX_STORIES}", "category": "台灣", "short": "台灣壓軸", "title": "繁中台灣新聞標題", "summary": "一句幽默摘要", "source": "原始媒體名稱", "sourceDate": "{today_str}", "url": "原始新聞連結" }},
+    {{ "id": {MAX_STORIES + 1}, "key": "outro", "category": "收尾", "short": "收尾", "title": "收尾", "summary": "...", "source": "萬年", "sourceDate": "{today_str}", "url": "" }}
   ],
   "lines": [
     {{ "chapter": 0, "speaker": "M", "tag": "開場", "text": "..." }},
     {{ "chapter": 1, "speaker": "M", "tag": "新聞", "text": "..." }},
-    {{ "chapter": 1, "speaker": "M", "tag": "吐槽", "text": "..." }}
+    {{ "chapter": 1, "speaker": "M", "tag": "淺見", "text": "20字內精準一句吐槽。" }}
   ]
 }}
 """
@@ -346,39 +363,42 @@ def call_openai_compat(prompt: str, api_key: str) -> dict:
 
 def fallback_template_script(candidates: list[dict], today_str: str) -> dict:
     """Deterministic template used only when no LLM API key is configured (dry-run)."""
-    intl = [c for c in candidates if c["category"] == "國際"][:2]
-    tech = [c for c in candidates if c["category"] != "國際"][:3]
-    picked = (intl + tech)[:MAX_STORIES]
+    intl = [c for c in candidates if c["category"] == "國際"][:MIN_INTL_STORIES]
+    tech = [c for c in candidates if c["category"] == "科技"][:TECH_STORIES]
+    tw = [c for c in candidates if c["category"] == "台灣"][:TAIWAN_STORIES]
+    picked = (intl + tech + tw)[:MAX_STORIES]
 
     stories = [
         {
             "id": 0, "key": "intro", "category": "開場", "short": "開場",
-            "title": f"開場：{today_str} 晨間新聞快報",
+            "title": f"開場：{today_str} 加減聽E下",
             "summary": "尚未設定 LLM API Key，本集使用 RSS 原文摘要模板示範生成流程。",
             "source": "加減聽E下", "sourceDate": today_str, "url": "",
         }
     ]
     lines = [
-        {"chapter": 0, "speaker": "M", "tag": "開場", "text": f"各位好，今天是 {today_str}，歡迎收聽《加減聽E下》，我是萬年。直接幫大家整理今天五則國際跟科技新聞，順便講點上班族的真心話。"},
+        {"chapter": 0, "speaker": "M", "tag": "開場", "text": f"各位好，今天是 {today_str}，歡迎收聽《加減聽E下》，我是萬年。今天一樣帶來四則國際、三則科技，最後壓軸一則台灣新聞。"},
     ]
     for i, item in enumerate(picked, 1):
         stories.append({
             "id": i, "key": f"s{i}", "category": item["category"],
-            "short": f"焦點 {i}", "title": item["title"],
+            "short": "台灣壓軸" if item["category"] == "台灣" else f"焦點 {i}",
+            "title": item["title"],
             "summary": item["summary"][:120], "source": item["source"],
             "sourceDate": today_str, "url": item["link"],
         })
         lines.append({"chapter": i, "speaker": "M", "tag": "新聞", "text": f"第 {i} 則來自 {item['source']}：{item['title']}。{item['summary'][:120]}"})
-        lines.append({"chapter": i, "speaker": "M", "tag": "吐槽", "text": "講完新聞我來簡單嘴一下，目前是模板測試模式，接上 GEMINI_API_KEY 後每天就會自動生出滿滿科技宅幹話。"})
+        lines.append({"chapter": i, "speaker": "M", "tag": "淺見", "text": "模板測試中，接上金鑰就有幹話。"})
+    outro_id = len(picked) + 1
     stories.append({
-        "id": 6, "key": "outro", "category": "收尾", "short": "收尾",
+        "id": outro_id, "key": "outro", "category": "收尾", "short": "收尾",
         "title": "收尾", "summary": "明天早上見！", "source": "萬年", "sourceDate": today_str, "url": "",
     })
-    lines.append({"chapter": 6, "speaker": "M", "tag": "收尾", "text": "好啦，今天的快速盤點先到這邊，我是萬年，各位上班加油，明天見！"})
+    lines.append({"chapter": outro_id, "speaker": "M", "tag": "收尾", "text": "好啦，今天的快速盤點先到這邊，我是萬年，各位上班加油，明天見！"})
     return {
-        "title": f"{today_str} 國際與科技晨間快報",
+        "title": f"{today_str} 國際科技與台灣晨間快報",
         "subtitle": f"自動從 RSS 精選 {len(picked)} 則焦點新聞（模板測試模式）。",
-        "categories": ["intl", "ai"],
+        "categories": ["intl", "tech", "tw"],
         "stories": stories,
         "lines": lines,
     }
@@ -386,6 +406,10 @@ def fallback_template_script(candidates: list[dict], today_str: str) -> dict:
 
 def script_char_count(script: dict) -> int:
     return sum(len(str(l.get("text", "")).strip()) for l in script.get("lines", []))
+
+
+def is_insight_line(line: dict) -> bool:
+    return str(line.get("tag", "")).strip() in ("淺見", "吐槽", "見解")
 
 
 def generate_script(candidates: list[dict], today_str: str, ep_num: str, allow_template: bool) -> dict:
@@ -405,11 +429,14 @@ def generate_script(candidates: list[dict], today_str: str, ep_num: str, allow_t
         n_lines = len(script.get("lines", []))
         print(f"  [script] initial draft: {n_lines} lines, {chars} chars", flush=True)
 
-        # Auto-expand once if draft is too short for the 6–8 min target
-        if chars < 2350 or n_lines < 12:
-            print(f"  [script] draft too short (<2350 chars or <12 lines), running expansion pass...", flush=True)
+        # Auto-expand once if draft is too short for the 6–8 min target (expand NEWS only, keep insights <= 20 chars!)
+        if chars < 2350 or n_lines < TARGET_MIN_LINES:
+            print(f"  [script] draft too short (<2350 chars or <{TARGET_MIN_LINES} lines), running expansion pass...", flush=True)
             expand_prompt = f"""你剛寫的這集《加減聽E下》單人腳本只有 {n_lines} 段、{chars} 字，錄出來會不到 6 分鐘。
-請在「完全保留原本 5 則新聞事實、來源、連結」與「speaker 全部固定為 M」的前提下，把每一則新聞的**新聞重點說明（tag: "新聞"）**跟**30～40 歲台灣科技宅的幽默吐槽見解（tag: "吐槽"）**寫得更紮實好笑，補上更多台灣上班族/工程師職場日常比喻，讓整體達到 **{TARGET_MIN_CHARS}～{TARGET_MAX_CHARS} 個中文字、13～18 段**（目標 6:00～8:00）。句子維持自然連貫台灣口語、不要太多句號、不要中國用語。
+請在「完全保留原本 {MAX_STORIES} 則新聞（至少 {MIN_INTL_STORIES} 則國際、約 {TECH_STORIES} 則科技、壓軸 {TAIWAN_STORIES} 則台灣）的事實、來源、連結」與「speaker 全部固定為 M」的前提下：
+- **只擴寫每則新聞本身（`tag: "新聞"`）**，補充關鍵背景、影響與台灣口語敘述（每則約 260～330 字）。
+- **每則的個人淺見（`tag: "淺見"`）仍必須嚴格控制在 {MAX_INSIGHT_CHARS} 個字以內（含標點），絕對不可以變長！**
+- 讓整體達到 **{TARGET_MIN_CHARS}～{TARGET_MAX_CHARS} 個中文字、{TARGET_MIN_LINES} 段**（目標 6:15～7:45）。不要中國用語與簡體字。
 
 只輸出擴寫後的完整純 JSON（相同結構，不要加 markdown 說明）：
 {json.dumps(script, ensure_ascii=False)}
@@ -423,6 +450,38 @@ def generate_script(candidates: list[dict], today_str: str, ep_num: str, allow_t
                     script = expanded
             except Exception as e:
                 print(f"  [script warn] expansion failed ({e}), keeping initial draft", flush=True)
+
+        # Enforce strict <= MAX_INSIGHT_CHARS on every personal insight line
+        lines = script.get("lines", [])
+        too_long = [
+            {"idx": i, "text": str(l.get("text", "")).strip(), "len": len(str(l.get("text", "")).strip())}
+            for i, l in enumerate(lines)
+            if is_insight_line(l) and len(str(l.get("text", "")).strip()) > MAX_INSIGHT_CHARS
+        ]
+        if too_long:
+            print(f"  [script] tightening {len(too_long)} insight line(s) over {MAX_INSIGHT_CHARS} chars...", flush=True)
+            tight_prompt = f"""請把以下每句《加減聽E下》主持人萬年的「個人淺見」精簡改寫到 **嚴格 {MAX_INSIGHT_CHARS} 個字以內（含標點）**，保留 30～40 歲台灣科技宅的幽默冷吐槽語氣、一針見血、不要簡體字。
+只輸出純 JSON 格式：{{"items": [{{"idx": 0, "text": "精簡後的句子"}}]}}
+
+待精簡清單：
+{json.dumps(too_long, ensure_ascii=False)}
+"""
+            try:
+                res = call_llm(tight_prompt)
+                for item in res.get("items", []):
+                    idx = item.get("idx")
+                    new_txt = str(item.get("text", "")).strip()
+                    if isinstance(idx, int) and 0 <= idx < len(lines) and new_txt:
+                        if len(new_txt) <= MAX_INSIGHT_CHARS:
+                            lines[idx]["text"] = new_txt
+                        elif len(new_txt) < len(lines[idx]["text"]):
+                            lines[idx]["text"] = new_txt
+            except Exception as e:
+                print(f"  [script warn] insight tightening failed ({e})", flush=True)
+
+        insight_lens = [len(str(l.get("text", "")).strip()) for l in lines if is_insight_line(l)]
+        if insight_lens:
+            print(f"  [script] insight lengths (limit {MAX_INSIGHT_CHARS}): {insight_lens}", flush=True)
         return script
 
     if allow_template:
@@ -902,7 +961,7 @@ def save_episode_and_index(ep: dict):
 
     idx = json.loads(INDEX_JSON.read_text(encoding="utf-8")) if INDEX_JSON.exists() else []
     idx = [item for item in idx if item["id"] != ep["id"]]
-    news_count = len([s for s in ep["stories"] if 1 <= s.get("id", 0) <= 5])
+    news_count = len([s for s in ep["stories"] if s.get("key") not in ("intro", "outro") and s.get("category") not in ("開場", "收尾")])
     idx.insert(0, {
         "id": ep["id"],
         "number": ep["number"],

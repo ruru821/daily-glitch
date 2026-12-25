@@ -112,11 +112,12 @@
     audio.playbackRate = Number($("speedSelect").value);
     window.history.replaceState(null, "", `#ep=${encodeURIComponent(currentEp.id)}`);
 
-    const newsCount = (currentEp.stories || []).filter((s) => s.id >= 1 && s.id <= 5).length;
+    const isNewsStory = (s) => s && s.key !== "intro" && s.key !== "outro" && s.category !== "開場" && s.category !== "收尾";
+    const newsCount = (currentEp.stories || []).filter(isNewsStory).length;
     $("epNumBadge").textContent = currentEp.number;
     $("epDate").textContent = `${currentEp.date} · ${currentEp.dayLabel || ""}`;
     $("epStoryCount").textContent = `${newsCount} 則新聞`;
-    $("epTotalBadge").textContent = `${fmtTime(currentEp.totalSec)} / 10:00`;
+    $("epTotalBadge").textContent = `${fmtTime(currentEp.totalSec)} / 08:00`;
     $("epTitle").textContent = currentEp.title;
     $("epSubtitle").textContent = currentEp.subtitle;
     $("totTime").textContent = fmtTime(currentEp.totalSec);
@@ -166,10 +167,11 @@
     });
     $("chapterTicks").innerHTML = ticks.join("");
 
+    const isNews = (s) => s && s.key !== "intro" && s.key !== "outro" && s.category !== "開場" && s.category !== "收尾";
     $("chapterStrip").innerHTML = currentEp.stories.map((st) => {
       const idx = currentEp.lines.findIndex((l) => l.chapter === st.id);
       if (idx < 0) return "";
-      const label = st.id >= 1 && st.id <= 5 ? `${st.id}. ${st.short}` : st.short;
+      const label = isNews(st) ? `${st.id}. ${st.short}` : st.short;
       return `<button class="chapter-chip" data-ch-id="${st.id}" data-line-idx="${idx}" type="button">${label}</button>`;
     }).join("");
 
@@ -179,8 +181,9 @@
   }
 
   function renderNotes() {
-    const list = (currentEp.stories || []).filter((s) => s.id >= 1 && s.id <= 5);
-    $("notesCount").textContent = `${list.length} / 5 則`;
+    const isNews = (s) => s && s.key !== "intro" && s.key !== "outro" && s.category !== "開場" && s.category !== "收尾";
+    const list = (currentEp.stories || []).filter(isNews);
+    $("notesCount").textContent = `${list.length} 則`;
     $("notesList").innerHTML = list.map((st) => {
       const idx = currentEp.lines.findIndex((l) => l.chapter === st.id);
       const t = idx >= 0 && currentEp.timings[idx] ? fmtTime(currentEp.timings[idx].start) : "00:00";
@@ -190,7 +193,7 @@
       return `
         <button class="note-card" data-line-idx="${idx}" type="button">
           <div class="note-top mono-num">
-            <span><strong>0${st.id}</strong> · ${st.category}</span>
+            <span><strong>${String(st.id).padStart(2, "0")}</strong> · ${st.category}</span>
             <span>${t}</span>
           </div>
           <p class="note-title">${st.title}</p>
@@ -209,13 +212,14 @@
   }
 
   function renderTranscript() {
+    const isNews = (s) => s && s.key !== "intro" && s.key !== "outro" && s.category !== "開場" && s.category !== "收尾";
     let lastCh = -1;
     let html = "";
     currentEp.lines.forEach((line, i) => {
       if (line.chapter !== lastCh) {
         lastCh = line.chapter;
         const st = currentEp.stories.find((s) => s.id === line.chapter);
-        if (st) html += `<div class="chapter-divider">${st.id >= 1 && st.id <= 5 ? `新聞 ${st.id} · ${st.title}` : st.title}</div>`;
+        if (st) html += `<div class="chapter-divider">${isNews(st) ? `新聞 ${st.id} · ${st.title}` : st.title}</div>`;
       }
       const isF = line.speaker === "F";
       const t = currentEp.timings[i] ? fmtTime(currentEp.timings[i].start) : "00:00";
@@ -350,7 +354,8 @@
     $("miniAvatar").textContent = isF ? "富" : "萬";
     $("miniAvatar").className = `avatar ${isF ? "avatar-f" : "avatar-m"}`;
     $("nowWho").textContent = `${playing ? "正在播放" : "已暫停"} · ${isF ? "富貴" : "萬年"}`;
-    $("nowChapter").textContent = st ? (st.id >= 1 && st.id <= 5 ? `新聞 ${st.id}` : st.short) : "";
+    const isNews = st && st.key !== "intro" && st.key !== "outro" && st.category !== "開場" && st.category !== "收尾";
+    $("nowChapter").textContent = st ? (isNews ? `新聞 ${st.id}` : st.short) : "";
     $("nowPreview").textContent = line.text;
     $("miniSub").textContent = `${isF ? "富貴" : "萬年"}：${line.text}`;
 
