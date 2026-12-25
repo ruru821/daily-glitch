@@ -430,13 +430,13 @@ def generate_script(candidates: list[dict], today_str: str, ep_num: str, allow_t
         print(f"  [script] initial draft: {n_lines} lines, {chars} chars", flush=True)
 
         # Auto-expand once if draft is too short for the 6–8 min target (expand NEWS only, keep insights <= 20 chars!)
-        if chars < 2350 or n_lines < TARGET_MIN_LINES:
-            print(f"  [script] draft too short (<2350 chars or <{TARGET_MIN_LINES} lines), running expansion pass...", flush=True)
+        if chars < 2200 or n_lines < TARGET_MIN_LINES:
+            print(f"  [script] draft too short (<2200 chars or <{TARGET_MIN_LINES} lines), running expansion pass...", flush=True)
             expand_prompt = f"""你剛寫的這集《加減聽E下》單人腳本只有 {n_lines} 段、{chars} 字，錄出來會不到 6 分鐘。
 請在「完全保留原本 {MAX_STORIES} 則新聞（至少 {MIN_INTL_STORIES} 則國際、約 {TECH_STORIES} 則科技、壓軸 {TAIWAN_STORIES} 則台灣）的事實、來源、連結」與「speaker 全部固定為 M」的前提下：
-- **只擴寫每則新聞本身（`tag: "新聞"`）**，補充關鍵背景、影響與台灣口語敘述（每則約 260～330 字）。
+- **只擴寫每則新聞本身（`tag: "新聞"`）**，補充關鍵背景與影響（每則約 260～310 字，不可太長！）。
 - **每則的個人淺見（`tag: "淺見"`）仍必須嚴格控制在 {MAX_INSIGHT_CHARS} 個字以內（含標點），絕對不可以變長！**
-- 讓整體達到 **{TARGET_MIN_CHARS}～{TARGET_MAX_CHARS} 個中文字、{TARGET_MIN_LINES} 段**（目標 6:15～7:45）。不要中國用語與簡體字。
+- 讓整體嚴格落在 **{TARGET_MIN_CHARS}～{TARGET_MAX_CHARS} 個中文字、{TARGET_MIN_LINES} 段**（目標 6:15～7:45，絕不可超過 3,000 字！）。不要中國用語與簡體字。
 
 只輸出擴寫後的完整純 JSON（相同結構，不要加 markdown 說明）：
 {json.dumps(script, ensure_ascii=False)}
@@ -448,8 +448,30 @@ def generate_script(candidates: list[dict], today_str: str, ep_num: str, allow_t
                 print(f"  [script] expanded draft: {e_lines} lines, {e_chars} chars", flush=True)
                 if e_chars > chars and expanded.get("lines"):
                     script = expanded
+                    chars = e_chars
             except Exception as e:
                 print(f"  [script warn] expansion failed ({e}), keeping initial draft", flush=True)
+
+        # Auto-condense once if draft overshot 8-minute budget
+        if chars > 3050:
+            print(f"  [script] draft too long ({chars} chars > 3050), running condense pass...", flush=True)
+            condense_prompt = f"""這集《加減聽E下》單人腳本有 {chars} 字，錄出來會超過 8 分鐘。
+請在「完全保留全部 {MAX_STORIES} 則新聞、事實、來源、連結、順序」與「speaker 固定 M」的前提下：
+- 把每則新聞本體（`tag: "新聞"`）精簡到約 **250～300 字**，保留最關鍵事實與數字，刪掉贅字。
+- 每則個人淺見（`tag: "淺見"`）維持 **嚴格 ≤ {MAX_INSIGHT_CHARS} 字**。
+- 讓整體總字數嚴格落在 **2,450～2,850 個中文字**（目標 6:20～7:20）。不要簡體字與中國用語。
+
+只輸出精簡後的完整純 JSON（相同結構，不要加 markdown 說明）：
+{json.dumps(script, ensure_ascii=False)}
+"""
+            try:
+                condensed = call_llm(condense_prompt)
+                c_chars = script_char_count(condensed)
+                print(f"  [script] condensed draft: {len(condensed.get('lines', []))} lines, {c_chars} chars", flush=True)
+                if 2000 <= c_chars < chars and condensed.get("lines"):
+                    script = condensed
+            except Exception as e:
+                print(f"  [script warn] condense failed ({e}), keeping current draft", flush=True)
 
         # Enforce strict <= MAX_INSIGHT_CHARS on every personal insight line
         lines = script.get("lines", [])
@@ -754,16 +776,24 @@ async def _collect_stream(
     return audio, marks
 
 
-async def synth_batch(lines_text: list[str], speaker: str, out_mp3: Path) -> tuple[list[tuple[float, float, str]], str]:
+async def synth_batch(
+    lines_text: list[str],
+    speaker: str,
+    out_mp3: Path,
+    forced_voice: str | None = None,
+) -> tuple[list[tuple[float, float, str]], str]:
     """Synthesize a batch in one edge-tts stream, preferring configured zh-TW voice with smart retries."""
-    voice = FEMALE_VOICE if speaker == "F" else MALE_VOICE
+    voice = forced_voice or (FEMALE_VOICE if speaker == "F" else MALE_VOICE)
     rate = FEMALE_RATE if speaker == "F" else MALE_RATE
     joined = "\n\n".join(lines_text)
     loop = asyncio.get_running_loop()
 
-    primary_attempts = 12
+    primary_attempts = 18
     fallback_voice = "zh-CN-YunxiNeural" if speaker != "F" else FEMALE_VOICE
-    voices_plan = [voice] * primary_attempts + [fallback_voice, fallback_voice]
+    if forced_voice is not None:
+        voices_plan = [voice] * primary_attempts
+    else:
+        voices_plan = [voice] * primary_attempts + ([fallback_voice, fallback_voice] if voice != fallback_voice else [])
     total_attempts = len(voices_plan)
 
     for attempt, use_voice in enumerate(voices_plan):
@@ -830,8 +860,8 @@ def slice_batch_pcm(full_pcm: list[int], marks: list[tuple[float, float, str]], 
     return slices if len(slices) == len(lines_text) else None
 
 
-async def synth_line(text: str, speaker: str, out_path: Path) -> str:
-    voice = FEMALE_VOICE if speaker == "F" else MALE_VOICE
+async def synth_line(text: str, speaker: str, out_path: Path, forced_voice: str | None = None) -> str:
+    voice = forced_voice or (FEMALE_VOICE if speaker == "F" else MALE_VOICE)
     rate = FEMALE_RATE if speaker == "F" else MALE_RATE
     clean = clean_for_tts(text)
     fallback_voice = "zh-CN-YunxiNeural" if speaker != "F" else FEMALE_VOICE
@@ -871,16 +901,19 @@ async def render_episode_audio(lines: list[dict], out_mp3: Path, tmp_dir: Path) 
     line_pcms: dict[int, list[int]] = {}
     voices_used: list[str] = []
 
-    # Batch by speaker (<=1250 chars -> ~2 batches total for a 6-8 min solo episode)
-    # Fewer WebSocket handshakes dramatically reduces zh-TW-YunJheNeural connection drops.
+    # Batch by speaker (<=1550 chars -> ~2 batches total for a 6-8 min solo episode)
+    # Lock the resolved voice per speaker so the host never switches voices mid-episode.
     for spk in ("M", "F"):
         indices = [i for i, l in enumerate(lines) if l["speaker"] == spk]
         if not indices:
             continue
         texts = [clean_for_tts(lines[i]["text"]) for i in indices]
+        locked_voice: str | None = None
         for b_num, (b_idx, b_txt) in enumerate(chunk_by_chars(indices, texts, max_chars=1550)):
             batch_mp3 = tmp_dir / f"batch_{spk}_{b_num}.mp3"
-            marks, used_voice = await synth_batch(b_txt, spk, batch_mp3)
+            marks, used_voice = await synth_batch(b_txt, spk, batch_mp3, forced_voice=locked_voice)
+            if locked_voice is None:
+                locked_voice = used_voice
             full_pcm = decode_mp3_to_pcm(batch_mp3)
             sliced = slice_batch_pcm(full_pcm, marks, b_txt)
             if sliced is not None:
@@ -893,7 +926,7 @@ async def render_episode_audio(lines: list[dict], out_mp3: Path, tmp_dir: Path) 
             print(f"  [tts warn] batch slice mismatch for {spk}, falling back per-line", flush=True)
             for orig_i, seg_txt in zip(b_idx, b_txt):
                 seg_path = tmp_dir / f"{orig_i:03d}.mp3"
-                lv = await synth_line(seg_txt, spk, seg_path)
+                lv = await synth_line(seg_txt, spk, seg_path, forced_voice=locked_voice)
                 if lv not in voices_used:
                     voices_used.append(lv)
                 line_pcms[orig_i] = trim_silence(decode_mp3_to_pcm(seg_path))
