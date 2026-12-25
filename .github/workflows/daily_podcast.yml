@@ -1,0 +1,95 @@
+name: Daily Podcast Auto-Generate & Deploy
+
+on:
+  schedule:
+    # 每天台灣時間 (UTC+8) 07:00 = UTC 23:00 (前一日)
+    - cron: "0 23 * * *"
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - "public/**"
+      - ".github/workflows/daily_podcast.yml"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "daily-podcast"
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Ensure icons exist
+        run: |
+          if [ ! -f public/icons/cover.png ]; then
+            python3 scripts/make_icons.py
+          fi
+
+      - name: Generate today's podcast episode & RSS
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
+          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+          MALE_VOICE: ${{ vars.MALE_VOICE || 'zh-CN-YunxiNeural' }}
+          FEMALE_VOICE: ${{ vars.FEMALE_VOICE || 'zh-TW-HsiaoChenNeural' }}
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: python3 scripts/generate_daily.py
+
+      - name: Commit & push new episode
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/episodes public/feed.xml public/icons
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: publish daily episode ($(TZ=Asia/Taipei date +%Y-%m-%d))"
+            git push
+          else
+            echo "No changes to commit."
+          fi
+
+  deploy:
+    needs: generate
+    if: always() && (needs.generate.result == 'success' || needs.generate.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout latest repository
+        uses: actions/checkout@v4
+
+      - name: Update RSS SITE_URL to actual GitHub Pages URL
+        run: |
+          SITE_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          python3 scripts/build_rss.py "$SITE_URL"
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload public/ artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

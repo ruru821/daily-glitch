@@ -1,0 +1,56 @@
+[
+  {
+    "id": "ep-042",
+    "number": "EP.042",
+    "date": "2026/12/25",
+    "dayLabel": "週五聖誕特別版 · 完整版",
+    "title": "AI 學會說謊了，人類還在延長休戰",
+    "subtitle": "美中休戰再拖半年、油價逼近 91 美元、Anthropic 的 AI 代理開始敷衍人類主管、二手 Nvidia 晶片出現清倉潮，還有 Google 不小心說出大實話。",
+    "categories": [
+      "intl",
+      "ai"
+    ],
+    "totalSec": 378.171,
+    "newsCount": 5,
+    "accentVar": "--chart-1",
+    "secondaryVar": "--chart-2",
+    "motif": "radio",
+    "audio": "episodes/ep-042.mp3"
+  },
+  {
+    "id": "ep-041",
+    "number": "EP.041",
+    "date": "2026/12/23",
+    "dayLabel": "週三早安精華版",
+    "title": "Sam Altman 想找政府管 AI，歐洲先盯上雲端雙巨頭",
+    "subtitle": "OpenAI 喊成立聯邦機構、歐盟 DMA 把 AWS 與 Azure 列為守門人、SpaceX 雙回收火箭、還有月費 999 美元的 AI 項鍊。",
+    "categories": [
+      "ai",
+      "intl"
+    ],
+    "totalSec": 164.218,
+    "newsCount": 5,
+    "accentVar": "--chart-3",
+    "secondaryVar": "--chart-4",
+    "motif": "orbit",
+    "audio": "episodes/ep-041.mp3"
+  },
+  {
+    "id": "ep-040",
+    "number": "EP.040",
+    "date": "2026/12/21",
+    "dayLabel": "週一開工精華版",
+    "title": "高利率回來了，AI 進入語音戰國時代",
+    "subtitle": "Fed 升息重返緊縮、微軟 CEO 轟 AI 實驗室賺資安災難財、AI 語音付費大戰，還有特斯拉交出第一台私家 Cybercab。",
+    "categories": [
+      "intl",
+      "ai"
+    ],
+    "totalSec": 118.374,
+    "newsCount": 5,
+    "accentVar": "--chart-5",
+    "secondaryVar": "--chart-2",
+    "motif": "wave",
+    "audio": "episodes/ep-040.mp3"
+  }
+]

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="每天早上 10 分鐘內、最多 5 則國際與科技新聞。由阿哲與小薇雙人幽默嘲諷對談。" />
+  <meta name="theme-color" content="#16181d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="早安壞掉" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="早安！世界又壞掉了 Podcast RSS" href="feed.xml" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>早安！世界又壞掉了 — 每日 10 分鐘國際×科技雙人 Podcast</title>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark"><img src="icons/icon-192.png" alt="早安！世界又壞掉了" /></div>
+        <div>
+          <h1 class="brand-title">早安！世界又壞掉了</h1>
+          <p class="brand-sub">Daily Glitch · 每天 5 則內 · ≤ 10 分鐘 · 阿哲 × 小薇</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="installBtn" class="btn btn-primary hidden" type="button">安裝到手機</button>
+        <a href="feed.xml" class="btn" title="Podcast RSS 訂閱網址">RSS</a>
+        <button id="themeToggleBtn" class="btn btn-icon" type="button" title="切換深淺色">◐</button>
+      </div>
+    </div>
+    <nav class="tabs-bar" aria-label="主選單">
+      <button class="tab-btn active" data-tab="listen" type="button">立即收聽</button>
+      <button class="tab-btn" data-tab="episodes" type="button">歷集節目</button>
+      <button class="tab-btn" data-tab="clips" type="button">金句收藏 <span id="clipCount" class="mono-num">0</span></button>
+      <button class="tab-btn" data-tab="subscribe" type="button">訂閱與自動更新</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div id="toast" class="toast hidden" role="status"></div>
+    <audio id="audioEl" preload="metadata"></audio>
+
+    <!-- TAB: LISTEN -->
+    <section id="tab-listen">
+      <div class="player-card">
+        <div class="cover-wrap">
+          <img src="icons/icon-512.png" alt="節目封面" />
+          <div class="cover-badge mono-num">
+            <span id="epNumBadge">EP.--</span>
+            <span id="epCapBadge">≤ 10:00</span>
+          </div>
+        </div>
+        <div>
+          <div class="ep-meta">
+            <span id="epDate" class="mono-num">載入中...</span>
+            <span id="epStoryCount" class="pill">5 則新聞</span>
+            <span id="epTotalBadge" class="pill pill-accent mono-num">00:00</span>
+          </div>
+          <h2 id="epTitle" class="ep-title">正在載入最新單集...</h2>
+          <p id="epSubtitle" class="ep-sub"></p>
+
+          <div class="now-line-box">
+            <div id="nowAvatar" class="avatar avatar-m">哲</div>
+            <div class="now-line-text">
+              <div class="now-line-who">
+                <span id="nowWho">準備播放</span>
+                <span id="nowChapter" class="mono-num" style="color:var(--muted)">開場</span>
+              </div>
+              <div id="nowPreview" class="now-line-preview">按下播放收聽今天的雙人毒舌新聞</div>
+            </div>
+          </div>
+
+          <div id="progressTrack" class="progress-track" title="點擊跳轉進度">
+            <div id="progressFill" class="progress-fill"></div>
+            <div id="chapterTicks"></div>
+          </div>
+          <div class="time-row mono-num">
+            <span id="curTime">00:00</span>
+            <span id="audioStatus">真實雙聲道 MP3</span>
+            <span id="totTime">00:00</span>
+          </div>
+
+          <div class="controls-row">
+            <div class="controls-group">
+              <button id="prevBtn" class="btn btn-icon" type="button" title="上一句">⏮</button>
+              <button id="playBtn" class="btn btn-primary" type="button" style="padding:9px 18px;font-size:13px;">▶ 播放本集</button>
+              <button id="nextBtn" class="btn btn-icon" type="button" title="下一句">⏭</button>
+            </div>
+            <div class="controls-group">
+              <select id="speedSelect" class="select-inline mono-num" title="播放速度">
+                <option value="0.9">0.9x</option>
+                <option value="1" selected>1.0x</option>
+                <option value="1.15">1.15x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+                <option value="1.8">1.8x</option>
+              </select>
+              <select id="sleepSelect" class="select-inline" title="睡眠定時">
+                <option value="0">定時關閉</option>
+                <option value="5">5 分鐘</option>
+                <option value="10">10 分鐘</option>
+                <option value="ep">本集結束</option>
+              </select>
+              <a id="downloadLink" class="btn" href="#" download>下載 MP3</a>
+            </div>
+          </div>
+
+          <div id="chapterStrip" class="chapter-strip"></div>
+        </div>
+      </div>
+
+      <div class="split-grid" style="margin-top:20px;">
+        <div>
+          <div class="section-head">
+            <div>
+              <h2>雙人對談逐字稿</h2>
+              <p>點擊任一句跳轉播放，右側書籤可收藏毒舌金句</p>
+            </div>
+            <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input id="autoScrollChk" type="checkbox" checked /> 自動跟隨
+            </label>
+          </div>
+          <div id="transcriptList"></div>
+        </div>
+
+        <aside style="display:flex;flex-direction:column;gap:14px;">
+          <div class="panel">
+            <div class="section-head" style="margin-bottom:10px;">
+              <h2>本集新聞速查</h2>
+              <span id="notesCount" class="mono-num" style="font-size:12px;color:var(--muted)">0 則</span>
+            </div>
+            <div id="notesList"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB: EPISODES -->
+    <section id="tab-episodes" class="hidden">
+      <div class="section-head">
+        <div>
+          <h2>歷集節目</h2>
+          <p>每天台灣時間早上 07:00 自動抓取新聞並發布新集數</p>
+        </div>
+      </div>
+      <div id="episodesGrid" class="ep-grid"></div>
+    </section>
+
+    <!-- TAB: CLIPS -->
+    <section id="tab-clips" class="hidden">
+      <div class="section-head">
+        <div>
+          <h2>金句收藏</h2>
+          <p>收藏儲存在你的裝置瀏覽器中</p>
+        </div>
+        <button id="copyAllClipsBtn" class="btn" type="button">複製全部 Markdown</button>
+      </div>
+      <div id="clipsList"></div>
+    </section>
+
+    <!-- TAB: SUBSCRIBE -->
+    <section id="tab-subscribe" class="hidden">
+      <div class="split-grid">
+        <div class="panel">
+          <div class="section-head"><h2>在手機 Podcast App 訂閱</h2></div>
+          <p style="font-size:13px;color:var(--muted);margin:0;">
+            複製下方 RSS 網址，貼到 <strong>Apple Podcasts</strong>、<strong>Pocket Casts</strong>、<strong>Overcast</strong> 或 <strong>AntennaPod</strong> 的「透過網址訂閱節目」，每天早上就會自動下載最新一集！
+          </p>
+          <div class="rss-box">
+            <input id="rssUrlInput" class="rss-input" type="text" readonly />
+            <button id="copyRssBtn" class="btn btn-primary" type="button">複製 RSS 網址</button>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin:14px 0 0;">
+            也可以直接用手機瀏覽器開啟此網站：<br />
+            • <strong>iPhone Safari</strong>：分享 →「加入主畫面」<br />
+            • <strong>Android Chrome</strong>：右上選單 →「安裝應用程式」
+          </p>
+        </div>
+
+        <div class="panel">
+          <div class="section-head"><h2>每日全自動更新流程</h2></div>
+          <ol style="font-size:13px;color:var(--muted);padding-left:18px;margin:0;display:flex;flex-direction:column;gap:8px;">
+            <li><strong>07:00（台灣時間）</strong> GitHub Actions 排程自動啟動。</li>
+            <li>抓取 BBC World、The Guardian、DW、TechCrunch、The Verge、Ars Technica 與 iThome RSS。</li>
+            <li>呼叫 Gemini API 挑出最多 5 則新聞並寫成幽默嘲諷雙人對話腳本。</li>
+            <li>透過 <code>edge-tts</code> + <code>PyAV</code> 合成真實男女 MP3 與音效。</li>
+            <li>自動更新網站 <code>index.json</code>、<code>feed.xml</code> 並部署到 GitHub Pages。</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sticky Mini-Player -->
+  <div class="mini-player">
+    <div class="mini-progress-track"><div id="miniProgress" class="mini-progress-fill"></div></div>
+    <div class="mini-inner">
+      <div id="miniJump" class="mini-info">
+        <div id="miniAvatar" class="avatar avatar-m" style="width:32px;height:32px;">哲</div>
+        <div style="min-width:0;">
+          <div id="miniTitle" class="mini-title">早安！世界又壞掉了</div>
+          <div id="miniSub" class="mini-sub">點擊回到播放器</div>
+        </div>
+      </div>
+      <div class="controls-group" style="flex-wrap:nowrap;">
+        <span id="miniTime" class="mono-num" style="font-size:12px;color:var(--muted);">00:00</span>
+        <button id="miniPlayBtn" class="btn btn-primary btn-icon" style="border-radius:50%;" type="button" title="播放 / 暫停">▶</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

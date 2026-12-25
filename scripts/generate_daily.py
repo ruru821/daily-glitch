@@ -1,0 +1,565 @@
+#!/usr/bin/env python3
+"""
+Daily automated podcast generator for 《早安！世界又壞掉了》 (Daily Glitch).
+
+Pipeline:
+  1. Fetch latest international & tech RSS/Atom headlines (no API key required)
+  2. Deduplicate against previously published episode stories
+  3. Generate a humorous, sarcastic Taiwanese Mandarin male-female dialogue script
+     via Gemini API (GEMINI_API_KEY) or OpenAI-compatible API (OPENAI_API_KEY),
+     or a deterministic template when --dry-run-template is passed
+  4. Synthesize real dual-host MP3 audio with edge-tts + PyAV (intro/chapter chimes)
+  5. Save public/episodes/<ep_id>.mp3 + .json, update index.json, and rebuild feed.xml
+"""
+import argparse
+import asyncio
+import html
+import json
+import math
+import os
+import re
+import sys
+import urllib.error
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import av
+import edge_tts
+import numpy as np
+
+from build_rss import build_feed
+from config import (
+    EPISODES_DIR,
+    FEMALE_RATE,
+    FEMALE_VOICE,
+    INDEX_JSON,
+    MALE_RATE,
+    MALE_VOICE,
+    MAX_STORIES,
+    MP3_BITRATE,
+    RSS_FEEDS,
+    SAMPLE_RATE,
+    TARGET_MAX_CHARS,
+    TARGET_MIN_CHARS,
+)
+
+TW_TZ = timezone(timedelta(hours=8))
+
+
+# ---------------------------------------------------------------------------
+# 1. RSS / Atom News Fetcher
+# ---------------------------------------------------------------------------
+def strip_html(raw: str) -> str:
+    txt = re.sub(r"<[^>]+>", " ", raw or "")
+    txt = html.unescape(txt)
+    return re.sub(r"\s+", " ", txt).strip()
+
+
+def fetch_url(url: str, timeout: int = 15) -> bytes:
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (compatible; DailyGlitchPodcastBot/1.0; +https://github.com)",
+            "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read()
+
+
+def parse_feed_items(data: bytes, source_name: str, category: str, limit: int = 8) -> list[dict]:
+    items = []
+    root = ET.fromstring(data)
+    # Strip namespaces for clean matching across RSS 2.0 / RDF / Atom
+    for el in root.iter():
+        if "}" in el.tag:
+            el.tag = el.tag.split("}", 1)[1]
+
+    nodes = root.findall(".//item") or root.findall(".//entry")
+    for node in nodes[:limit]:
+        title = strip_html(node.findtext("title") or "")
+        desc = strip_html(
+            node.findtext("description")
+            or node.findtext("summary")
+            or node.findtext("content")
+            or ""
+        )
+        link = (node.findtext("link") or "").strip()
+        if not link:
+            link_el = node.find("link")
+            if link_el is not None:
+                link = (link_el.attrib.get("href") or "").strip()
+        pub = (
+            node.findtext("pubDate")
+            or node.findtext("updated")
+            or node.findtext("published")
+            or node.findtext("date")
+            or ""
+        ).strip()
+        if not title:
+            continue
+        items.append({
+            "title": title[:160],
+            "summary": desc[:320],
+            "link": link,
+            "source": source_name,
+            "category": category,
+            "pubDate": pub,
+        })
+    return items
+
+
+def load_recent_titles(max_eps: int = 7) -> set[str]:
+    seen = set()
+    if not INDEX_JSON.exists():
+        return seen
+    idx = json.loads(INDEX_JSON.read_text(encoding="utf-8"))
+    for entry in idx[:max_eps]:
+        ep_file = EPISODES_DIR / f"{entry['id']}.json"
+        if not ep_file.exists():
+            continue
+        ep = json.loads(ep_file.read_text(encoding="utf-8"))
+        for st in ep.get("stories", []):
+            seen.add(re.sub(r"\W+", "", st.get("title", "").lower()))
+    return seen
+
+
+def fetch_candidate_news(feeds: list[dict] = RSS_FEEDS) -> list[dict]:
+    recent = load_recent_titles()
+    intl_pool, tech_pool = [], []
+    for feed in feeds:
+        try:
+            raw = fetch_url(feed["url"])
+            parsed = parse_feed_items(raw, feed["name"], feed["category"], limit=6)
+            print(f"  [rss] {feed['name']}: {len(parsed)} items", flush=True)
+            for it in parsed:
+                norm = re.sub(r"\W+", "", it["title"].lower())
+                if norm in recent:
+                    continue
+                if feed["category"] == "國際":
+                    intl_pool.append(it)
+                else:
+                    tech_pool.append(it)
+        except Exception as e:
+            print(f"  [rss warn] {feed['name']} skipped: {e}", flush=True)
+
+    # Return a balanced candidate pool (international + tech)
+    candidates = intl_pool[:12] + tech_pool[:14]
+    if not candidates:
+        raise RuntimeError("No RSS news items fetched from any source.")
+    return candidates
+
+
+# ---------------------------------------------------------------------------
+# 2. LLM Script Generator (Gemini / OpenAI-compatible / fallback template)
+# ---------------------------------------------------------------------------
+def build_script_prompt(candidates: list[dict], today_str: str, ep_num: str) -> str:
+    bullet_lines = []
+    for i, c in enumerate(candidates, 1):
+        bullet_lines.append(
+            f"{i}. [{c['category']}] ({c['source']}) {c['title']}\n   摘要：{c['summary'][:200]}\n   連結：{c['link']}"
+        )
+    news_text = "\n".join(bullet_lines)
+
+    return f"""請擔任台灣晨間新聞 Podcast《早安！世界又壞掉了》（Daily Glitch）的雙人編劇，撰寫 {today_str} 的 {ep_num}。
+
+【硬性要求】
+1. 從下方候選新聞中精選「最值得聊、最有吐槽點」的 {MAX_STORIES} 則（盡量 2 則國際 + 3 則科技/AI，或 3 則國際 + 2 則科技/AI）。
+2. 全集對話總字數請控制在 {TARGET_MIN_CHARS}～{TARGET_MAX_CHARS} 個中文字之間（實測語速約 6～8.5 分鐘，絕對不能超過 10 分鐘）。
+3. 必須是「繁體中文＋台灣自然口語」（避免中國用語如視頻、軟件、網絡、信息、立馬），風格幽默、帶點冷面嘲諷與神比喻，但嚴禁造謠、仇恨或低俗人身攻擊。
+4. 雙人角色：
+   - M（阿哲，男）：前苦命工程師、數據控、冷面吐槽王
+   - F（小薇，女）：國際線觀察家、語速快、毒舌補刀手
+   兩人要自然一搭一唱（不要念「哈哈哈哈」），每則新聞約 5～7 句來回對談。
+5. 嚴格忠於新聞候選內容，不可捏造數字或沒發生的事件。
+
+【候選新聞素材】
+{news_text}
+
+【輸出格式：僅輸出純 JSON，不要加任何 markdown 說明文字】
+{{
+  "title": "吸引人又帶嘲諷感的單集標題（18字內）",
+  "subtitle": "一句話總結本集重點（60字內）",
+  "categories": ["intl", "ai"],
+  "stories": [
+    {{ "id": 0, "key": "intro", "category": "開場", "short": "開場", "title": "開場：{today_str} 早安盤點", "summary": "...", "source": "早安！世界又壞掉了", "sourceDate": "{today_str}", "url": "" }},
+    {{ "id": 1, "key": "s1", "category": "國際或科技或AI或財經", "short": "4至6字短標", "title": "繁中新聞標題", "summary": "一句毒舌摘要", "source": "原始媒體名稱", "sourceDate": "{today_str}", "url": "原始新聞連結" }},
+    {{ "id": 6, "key": "outro", "category": "收尾", "short": "收尾", "title": "收尾", "summary": "...", "source": "阿哲 × 小薇", "sourceDate": "{today_str}", "url": "" }}
+  ],
+  "lines": [
+    {{ "chapter": 0, "speaker": "M", "tag": "開場", "text": "..." }},
+    {{ "chapter": 0, "speaker": "F", "tag": "吐槽", "text": "..." }}
+  ]
+}}
+"""
+
+
+def extract_json_object(text: str) -> dict:
+    text = text.strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?\s*", "", text)
+        text = re.sub(r"\s*```$", "", text)
+    start = text.find("{")
+    end = text.rfind("}")
+    if start < 0 or end <= start:
+        raise ValueError("LLM response did not contain a JSON object.")
+    return json.loads(text[start:end + 1])
+
+
+def call_gemini(prompt: str, api_key: str) -> dict:
+    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "temperature": 0.85,
+            "responseMimeType": "application/json",
+        },
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=90) as resp:
+        body = json.loads(resp.read().decode("utf-8"))
+    raw_text = body["candidates"][0]["content"]["parts"][0]["text"]
+    return extract_json_object(raw_text)
+
+
+def call_openai_compat(prompt: str, api_key: str) -> dict:
+    base = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+    model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+    url = f"{base}/chat/completions"
+    payload = {
+        "model": model,
+        "temperature": 0.85,
+        "response_format": {"type": "json_object"},
+        "messages": [
+            {"role": "system", "content": "You are a Taiwanese Mandarin podcast scriptwriter. Output strict JSON only."},
+            {"role": "user", "content": prompt},
+        ],
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {api_key}",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=90) as resp:
+        body = json.loads(resp.read().decode("utf-8"))
+    raw_text = body["choices"][0]["message"]["content"]
+    return extract_json_object(raw_text)
+
+
+def fallback_template_script(candidates: list[dict], today_str: str) -> dict:
+    """Deterministic template used only when no LLM API key is configured (dry-run)."""
+    intl = [c for c in candidates if c["category"] == "國際"][:2]
+    tech = [c for c in candidates if c["category"] != "國際"][:3]
+    picked = (intl + tech)[:MAX_STORIES]
+
+    stories = [
+        {
+            "id": 0, "key": "intro", "category": "開場", "short": "開場",
+            "title": f"開場：{today_str} 晨間新聞快報",
+            "summary": "尚未設定 LLM API Key，本集使用 RSS 原文摘要模板示範生成流程。",
+            "source": "早安！世界又壞掉了", "sourceDate": today_str, "url": "",
+        }
+    ]
+    lines = [
+        {"chapter": 0, "speaker": "M", "tag": "開場", "text": f"哈囉大家早安，今天是 {today_str}，歡迎收聽《早安！世界又壞掉了》，我是阿哲。"},
+        {"chapter": 0, "speaker": "F", "tag": "開場", "text": "我是小薇！現在直接帶大家快速掃描今天最新抓取的國際跟科技新聞。"},
+    ]
+    for i, item in enumerate(picked, 1):
+        stories.append({
+            "id": i, "key": f"s{i}", "category": item["category"],
+            "short": f"焦點 {i}", "title": item["title"],
+            "summary": item["summary"][:120], "source": item["source"],
+            "sourceDate": today_str, "url": item["link"],
+        })
+        speaker_a = "F" if i % 2 == 1 else "M"
+        speaker_b = "M" if speaker_a == "F" else "F"
+        lines.append({"chapter": i, "speaker": speaker_a, "tag": "新聞", "text": f"第 {i} 則來自 {item['source']}：{item['title']}。"})
+        lines.append({"chapter": i, "speaker": speaker_b, "tag": "摘要", "text": item["summary"][:120] or "詳細內容可以點擊右側新聞連結閱讀。"})
+    stories.append({
+        "id": 6, "key": "outro", "category": "收尾", "short": "收尾",
+        "title": "收尾", "summary": "明天早上見！", "source": "阿哲 × 小薇", "sourceDate": today_str, "url": "",
+    })
+    lines.append({"chapter": 6, "speaker": "M", "tag": "收尾", "text": "以上就是今天的快速盤點，設定 GEMINI_API_KEY 後就能自動升級成毒舌雙人吐槽腳本！"})
+    lines.append({"chapter": 6, "speaker": "F", "tag": "收尾", "text": "明天早上見，掰掰！"})
+    return {
+        "title": f"{today_str} 國際與科技晨間快報",
+        "subtitle": f"自動從 RSS 精選 {len(picked)} 則焦點新聞（模板測試模式）。",
+        "categories": ["intl", "ai"],
+        "stories": stories,
+        "lines": lines,
+    }
+
+
+def generate_script(candidates: list[dict], today_str: str, ep_num: str, allow_template: bool) -> dict:
+    prompt = build_script_prompt(candidates, today_str, ep_num)
+    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+    openai_key = os.getenv("OPENAI_API_KEY", "").strip()
+
+    if gemini_key:
+        print("Generating script via Gemini API...", flush=True)
+        return call_gemini(prompt, gemini_key)
+    if openai_key:
+        print("Generating script via OpenAI-compatible API...", flush=True)
+        return call_openai_compat(prompt, openai_key)
+    if allow_template:
+        print("No LLM API key found; using RSS template dry-run script.", flush=True)
+        return fallback_template_script(candidates, today_str)
+    raise RuntimeError("Missing GEMINI_API_KEY (or OPENAI_API_KEY). Add it to GitHub Secrets or run with --allow-template.")
+
+
+# ---------------------------------------------------------------------------
+# 3. Audio Synthesis (edge-tts + PyAV chimes & MP3)
+# ---------------------------------------------------------------------------
+def decode_mp3_to_pcm(path: Path) -> list[int]:
+    samples: list[int] = []
+    resampler = av.AudioResampler(format="s16", layout="mono", rate=SAMPLE_RATE)
+    with av.open(str(path)) as container:
+        for frame in container.decode(audio=0):
+            for rframe in resampler.resample(frame):
+                samples.extend(int(x) for x in rframe.to_ndarray().reshape(-1))
+    return samples
+
+
+def trim_silence(samples: list[int], thresh: int = 240, pad_ms: int = 50) -> list[int]:
+    n = len(samples)
+    start = 0
+    while start < n and abs(samples[start]) < thresh:
+        start += 1
+    end = n - 1
+    while end > start and abs(samples[end]) < thresh:
+        end -= 1
+    pad = int(SAMPLE_RATE * pad_ms / 1000)
+    return samples[max(0, start - pad):min(n, end + pad)]
+
+
+def make_silence(seconds: float) -> list[int]:
+    return [0] * int(round(seconds * SAMPLE_RATE))
+
+
+def make_chime(kind: str = "chapter") -> list[int]:
+    if kind == "intro":
+        notes = [(523.25, 0.00, 0.45, 0.16), (659.25, 0.09, 0.45, 0.14), (783.99, 0.18, 0.50, 0.14), (1046.50, 0.27, 0.65, 0.12)]
+        total_sec = 1.05
+    elif kind == "outro":
+        notes = [(783.99, 0.00, 0.45, 0.12), (659.25, 0.12, 0.45, 0.12), (523.25, 0.24, 0.75, 0.14)]
+        total_sec = 1.10
+    else:
+        notes = [(659.25, 0.00, 0.22, 0.10), (880.00, 0.08, 0.34, 0.10)]
+        total_sec = 0.52
+
+    n_total = int(round(total_sec * SAMPLE_RATE))
+    buf = [0.0] * n_total
+    for freq, start_s, dur_s, amp in notes:
+        i0 = int(round(start_s * SAMPLE_RATE))
+        length = int(round(dur_s * SAMPLE_RATE))
+        for k in range(length):
+            pos = i0 + k
+            if pos >= n_total:
+                break
+            t = k / SAMPLE_RATE
+            env = math.exp(-t * 5.2) * min(1.0, t / 0.015)
+            buf[pos] += (math.sin(2 * math.pi * freq * t) + 0.22 * math.sin(2 * math.pi * freq * 2 * t)) * env * amp
+    return [max(-32767, min(32767, int(v * 32767))) for v in buf]
+
+
+def encode_pcm_to_mp3(all_samples: list[int], out_path: Path):
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    frame_size = 1152
+    arr = np.asarray(all_samples, dtype=np.int16)
+    with av.open(str(out_path), mode="w", format="mp3") as container:
+        stream = container.add_stream("libmp3lame", rate=SAMPLE_RATE)
+        stream.bit_rate = MP3_BITRATE
+        stream.layout = "mono"
+        pts = 0
+        for i in range(0, len(arr), frame_size):
+            chunk = arr[i:i + frame_size]
+            if len(chunk) < frame_size:
+                chunk = np.pad(chunk, (0, frame_size - len(chunk)))
+            frame = av.AudioFrame.from_ndarray(chunk.reshape(1, -1), format="s16", layout="mono")
+            frame.sample_rate = SAMPLE_RATE
+            frame.pts = pts
+            pts += frame_size
+            for pkt in stream.encode(frame):
+                container.mux(pkt)
+        for pkt in stream.encode(None):
+            container.mux(pkt)
+
+
+async def synth_line(text: str, speaker: str, out_path: Path):
+    voice = FEMALE_VOICE if speaker == "F" else MALE_VOICE
+    rate = FEMALE_RATE if speaker == "F" else MALE_RATE
+    clean = text.strip().replace("——", "，").replace("～", "").replace("「", "").replace("」", "")
+    fallback_voice = "zh-CN-YunxiNeural" if speaker != "F" else "zh-TW-HsiaoChenNeural"
+
+    for attempt in range(8):
+        try:
+            use_voice = voice if attempt < 4 else fallback_voice
+            comm = edge_tts.Communicate(text=clean, voice=use_voice, rate=rate)
+            await comm.save(str(out_path))
+            if out_path.exists() and out_path.stat().st_size > 1000:
+                return
+        except Exception as e:
+            print(f"  [tts retry {attempt+1}] ({speaker}): {type(e).__name__}", flush=True)
+            await asyncio.sleep(min(3.0, 0.7 * (attempt + 1)))
+    raise RuntimeError(f"TTS failed for line: {clean[:30]}")
+
+
+async def render_episode_audio(lines: list[dict], out_mp3: Path, tmp_dir: Path) -> tuple[float, list[dict]]:
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    all_pcm: list[int] = []
+    timings = []
+
+    all_pcm.extend(make_chime("intro"))
+    all_pcm.extend(make_silence(0.18))
+    prev_chapter = lines[0]["chapter"]
+
+    for idx, line in enumerate(lines):
+        if line["chapter"] != prev_chapter:
+            all_pcm.extend(make_silence(0.24))
+            all_pcm.extend(make_chime("chapter"))
+            all_pcm.extend(make_silence(0.20))
+            prev_chapter = line["chapter"]
+
+        seg_path = tmp_dir / f"{idx:03d}.mp3"
+        await synth_line(line["text"], line["speaker"], seg_path)
+        pcm = trim_silence(decode_mp3_to_pcm(seg_path))
+        start_sec = len(all_pcm) / SAMPLE_RATE
+        all_pcm.extend(pcm)
+        end_sec = len(all_pcm) / SAMPLE_RATE
+        timings.append({
+            "start": round(start_sec, 3),
+            "end": round(end_sec, 3),
+            "dur": round(end_sec - start_sec, 3),
+        })
+        if idx < len(lines) - 1 and lines[idx + 1]["chapter"] == line["chapter"]:
+            all_pcm.extend(make_silence(0.20))
+
+    all_pcm.extend(make_silence(0.26))
+    all_pcm.extend(make_chime("outro"))
+    encode_pcm_to_mp3(all_pcm, out_mp3)
+    return round(len(all_pcm) / SAMPLE_RATE, 3), timings
+
+
+# ---------------------------------------------------------------------------
+# 4. Episode Numbering & Saving
+# ---------------------------------------------------------------------------
+def next_episode_meta(today_dt: datetime) -> tuple[str, str]:
+    idx = json.loads(INDEX_JSON.read_text(encoding="utf-8")) if INDEX_JSON.exists() else []
+    max_num = 42
+    for item in idx:
+        m = re.search(r"(\d+)", item.get("number", ""))
+        if m:
+            max_num = max(max_num, int(m.group(1)))
+    num = max_num + 1
+    ep_num = f"EP.{num:03d}"
+    ep_id = f"ep-{num:03d}-{today_dt.strftime('%Y%m%d')}"
+    return ep_id, ep_num
+
+
+def save_episode_and_index(ep: dict):
+    EPISODES_DIR.mkdir(parents=True, exist_ok=True)
+    ep_path = EPISODES_DIR / f"{ep['id']}.json"
+    ep_path.write_text(json.dumps(ep, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    idx = json.loads(INDEX_JSON.read_text(encoding="utf-8")) if INDEX_JSON.exists() else []
+    idx = [item for item in idx if item["id"] != ep["id"]]
+    news_count = len([s for s in ep["stories"] if 1 <= s.get("id", 0) <= 5])
+    idx.insert(0, {
+        "id": ep["id"],
+        "number": ep["number"],
+        "date": ep["date"],
+        "dayLabel": ep["dayLabel"],
+        "title": ep["title"],
+        "subtitle": ep["subtitle"],
+        "categories": ep.get("categories", ["intl", "ai"]),
+        "totalSec": ep["totalSec"],
+        "newsCount": news_count,
+        "accentVar": ep.get("accentVar", "--chart-1"),
+        "secondaryVar": ep.get("secondaryVar", "--chart-2"),
+        "motif": ep.get("motif", "radio"),
+        "audio": f"episodes/{ep['id']}.mp3",
+    })
+    INDEX_JSON.write_text(json.dumps(idx, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+async def main_async(args):
+    now_tw = datetime.now(TW_TZ)
+    today_str = now_tw.strftime("%Y/%m/%d")
+    weekday_zh = ["週一", "週二", "週三", "週四", "週五", "週六", "週日"][now_tw.weekday()]
+
+    print(f"=== Daily Glitch Generator ({today_str} {weekday_zh}) ===", flush=True)
+    candidates = fetch_candidate_news()
+    if args.fetch_only:
+        print(f"Fetched {len(candidates)} candidate stories. Sample:")
+        for c in candidates[:6]:
+            print(f"  - [{c['category']}] ({c['source']}) {c['title']}")
+        return
+
+    ep_id, ep_num = next_episode_meta(now_tw)
+    script = generate_script(candidates, today_str, ep_num, allow_template=args.allow_template)
+
+    lines = [
+        {
+            "chapter": int(l.get("chapter", 0)),
+            "speaker": "F" if l.get("speaker") == "F" else "M",
+            "tag": str(l.get("tag", "")),
+            "text": str(l.get("text", "")).strip(),
+        }
+        for l in script["lines"]
+        if str(l.get("text", "")).strip()
+    ]
+    if not lines:
+        raise RuntimeError("Generated script had zero dialogue lines.")
+
+    motifs = ["radio", "orbit", "wave"]
+    accents = [("--chart-1", "--chart-2"), ("--chart-3", "--chart-4"), ("--chart-5", "--chart-2")]
+    m_idx = int(re.search(r"(\d+)", ep_num).group(1)) % 3
+
+    out_mp3 = EPISODES_DIR / f"{ep_id}.mp3"
+    tmp_dir = Path("/tmp/daily_glitch_tts") / ep_id
+    total_sec, timings = await render_episode_audio(lines, out_mp3, tmp_dir)
+
+    episode = {
+        "id": ep_id,
+        "number": ep_num,
+        "date": today_str,
+        "dayLabel": f"{weekday_zh}晨間更新",
+        "title": script["title"],
+        "subtitle": script["subtitle"],
+        "categories": script.get("categories", ["intl", "ai"]),
+        "totalSec": total_sec,
+        "accentVar": accents[m_idx][0],
+        "secondaryVar": accents[m_idx][1],
+        "motif": motifs[m_idx],
+        "audio": f"episodes/{ep_id}.mp3",
+        "stories": script.get("stories", [])[:MAX_STORIES + 2],
+        "lines": lines,
+        "timings": timings,
+    }
+    save_episode_and_index(episode)
+    build_feed()
+    print(f"DONE {ep_num} ({ep_id}): {total_sec:.1f}s | {out_mp3.stat().st_size/1024:.1f} KB", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--fetch-only", action="store_true", help="Only test RSS fetching without calling LLM or TTS")
+    parser.add_argument("--allow-template", action="store_true", help="Fallback to RSS template script if no LLM API key")
+    args = parser.parse_args()
+    asyncio.run(main_async(args))
+
+
+if __name__ == "__main__":
+    main()

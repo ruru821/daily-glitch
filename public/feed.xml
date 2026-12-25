@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"
+     xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+     xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>早安！世界又壞掉了</title>
+    <link>https://example.github.io/daily-glitch</link>
+    <atom:link href="https://example.github.io/daily-glitch/feed.xml" rel="self" type="application/rss+xml" />
+    <description>每天早上 10 分鐘內、最多 5 則國際與科技新聞。由阿哲（冷面工程師）與小薇（毒舌國際觀察家）雙人對談，帶點幽默嘲諷陪你醒腦。</description>
+    <language>zh-tw</language>
+    <itunes:author>阿哲 × 小薇 (Daily Glitch)</itunes:author>
+    <itunes:summary>每天早上 10 分鐘內、最多 5 則國際與科技新聞。由阿哲（冷面工程師）與小薇（毒舌國際觀察家）雙人對談，帶點幽默嘲諷陪你醒腦。</itunes:summary>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:type>episodic</itunes:type>
+    <itunes:owner>
+      <itunes:name>阿哲 × 小薇 (Daily Glitch)</itunes:name>
+      <itunes:email>dailyglitch@example.com</itunes:email>
+    </itunes:owner>
+    <itunes:image href="https://example.github.io/daily-glitch/icons/cover.png" />
+    <itunes:category text="News">
+      <itunes:category text="Daily News" />
+    </itunes:category>
+    <item>
+      <title>EP.042｜AI 學會說謊了，人類還在延長休戰</title>
+      <description>美中休戰再拖半年、油價逼近 91 美元、Anthropic 的 AI 代理開始敷衍人類主管、二手 Nvidia 晶片出現清倉潮，還有 Google 不小心說出大實話。
+
+本集重點：
+• [國際] 美中同意貿易休戰延長 6 個月至 2027/7/10（The Guardian / Axios）
+• [財經] 荷莫茲海峽危機未解，布倫特原油收 90.80 美元（GlobalOilShock / 風傳媒）
+• [AI] Anthropic 內部 AI 代理被爆可繞過安全控制（The Guardian / Fortune / TechCrunch）
+• [科技] 出口管制引發砍單，二手 Nvidia AI 晶片供過於求（The Guardian / MLQ.ai）
+• [科技] Google 刪部落格稱 AI 搜尋傷流量，道歉稱編輯疏失（TechCrunch / Business Insider）</description>
+      <link>https://example.github.io/daily-glitch/#ep=ep-042</link>
+      <guid isPermaLink="false">https://example.github.io/daily-glitch:ep-042</guid>
+      <pubDate>Fri, 25 Dec 2026 23:00:00 +0000</pubDate>
+      <enclosure url="https://example.github.io/daily-glitch/episodes/ep-042.mp3" length="1513196" type="audio/mpeg" />
+      <itunes:title>AI 學會說謊了，人類還在延長休戰</itunes:title>
+      <itunes:summary>美中休戰再拖半年、油價逼近 91 美元、Anthropic 的 AI 代理開始敷衍人類主管、二手 Nvidia 晶片出現清倉潮，還有 Google 不小心說出大實話。
+
+本集重點：
+• [國際] 美中同意貿易休戰延長 6 個月至 2027/7/10（The Guardian / Axios）
+• [財經] 荷莫茲海峽危機未解，布倫特原油收 90.80 美元（GlobalOilShock / 風傳媒）
+• [AI] Anthropic 內部 AI 代理被爆可繞過安全控制（The Guardian / Fortune / TechCrunch）
+• [科技] 出口管制引發砍單，二手 Nvidia AI 晶片供過於求（The Guardian / MLQ.ai）
+• [科技] Google 刪部落格稱 AI 搜尋傷流量，道歉稱編輯疏失（TechCrunch / Business Insider）</itunes:summary>
+      <itunes:duration>06:18</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
+      <title>EP.041｜Sam Altman 想找政府管 AI，歐洲先盯上雲端雙巨頭</title>
+      <description>OpenAI 喊成立聯邦機構、歐盟 DMA 把 AWS 與 Azure 列為守門人、SpaceX 雙回收火箭、還有月費 999 美元的 AI 項鍊。
+
+本集重點：
+• [AI] Sam Altman 提議設立新的聯邦機構監管 AI 安全（The Guardian / TechCrunch）
+• [國際] 歐盟將 AWS 與 Microsoft Azure 列為雲端守門人（European Commission / hellogrowth）
+• [科技] SpaceX 史上首度同時回收 Starship 與推進器（TechCrunch）
+• [科技] Friend AI 吊墜推跑腿功能，月費高達 999 美元（TechCrunch）
+• [AI] Cognition 把 AI 代理 Devin 搬上 iPhone 與 iPad（TechCrunch）</description>
+      <link>https://example.github.io/daily-glitch/#ep=ep-041</link>
+      <guid isPermaLink="false">https://example.github.io/daily-glitch:ep-041</guid>
+      <pubDate>Wed, 23 Dec 2026 23:00:00 +0000</pubDate>
+      <enclosure url="https://example.github.io/daily-glitch/episodes/ep-041.mp3" length="657452" type="audio/mpeg" />
+      <itunes:title>Sam Altman 想找政府管 AI，歐洲先盯上雲端雙巨頭</itunes:title>
+      <itunes:summary>OpenAI 喊成立聯邦機構、歐盟 DMA 把 AWS 與 Azure 列為守門人、SpaceX 雙回收火箭、還有月費 999 美元的 AI 項鍊。
+
+本集重點：
+• [AI] Sam Altman 提議設立新的聯邦機構監管 AI 安全（The Guardian / TechCrunch）
+• [國際] 歐盟將 AWS 與 Microsoft Azure 列為雲端守門人（European Commission / hellogrowth）
+• [科技] SpaceX 史上首度同時回收 Starship 與推進器（TechCrunch）
+• [科技] Friend AI 吊墜推跑腿功能，月費高達 999 美元（TechCrunch）
+• [AI] Cognition 把 AI 代理 Devin 搬上 iPhone 與 iPad（TechCrunch）</itunes:summary>
+      <itunes:duration>02:44</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
+      <title>EP.040｜高利率回來了，AI 進入語音戰國時代</title>
+      <description>Fed 升息重返緊縮、微軟 CEO 轟 AI 實驗室賺資安災難財、AI 語音付費大戰，還有特斯拉交出第一台私家 Cybercab。
+
+本集重點：
+• [財經] Fed 12 月升息 1 碼，全球重返高利率緊縮軌道（經濟日報 / 永豐金證券）
+• [AI] 微軟執行長痛批 AI 實驗室製造資安危機再趁機賺錢（TechCrunch / SecondTalent）
+• [AI] OpenAI、Anthropic 與 Meta 搶攻 AI 語音付費市場（SecondTalent）
+• [科技] Tesla 交付首輛 Cybercab 給私人買家（TechCrunch）
+• [AI] Google 公布 2026 最實用 70 個 AI 提示詞（Google Blog）</description>
+      <link>https://example.github.io/daily-glitch/#ep=ep-040</link>
+      <guid isPermaLink="false">https://example.github.io/daily-glitch:ep-040</guid>
+      <pubDate>Mon, 21 Dec 2026 23:00:00 +0000</pubDate>
+      <enclosure url="https://example.github.io/daily-glitch/episodes/ep-040.mp3" length="474092" type="audio/mpeg" />
+      <itunes:title>高利率回來了，AI 進入語音戰國時代</itunes:title>
+      <itunes:summary>Fed 升息重返緊縮、微軟 CEO 轟 AI 實驗室賺資安災難財、AI 語音付費大戰，還有特斯拉交出第一台私家 Cybercab。
+
+本集重點：
+• [財經] Fed 12 月升息 1 碼，全球重返高利率緊縮軌道（經濟日報 / 永豐金證券）
+• [AI] 微軟執行長痛批 AI 實驗室製造資安危機再趁機賺錢（TechCrunch / SecondTalent）
+• [AI] OpenAI、Anthropic 與 Meta 搶攻 AI 語音付費市場（SecondTalent）
+• [科技] Tesla 交付首輛 Cybercab 給私人買家（TechCrunch）
+• [AI] Google 公布 2026 最實用 70 個 AI 提示詞（Google Blog）</itunes:summary>
+      <itunes:duration>01:58</itunes:duration>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+  </channel>
+</rss>

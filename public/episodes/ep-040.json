@@ -1,0 +1,247 @@
+{
+  "id": "ep-040",
+  "number": "EP.040",
+  "date": "2026/12/21",
+  "dayLabel": "週一開工精華版",
+  "title": "高利率回來了，AI 進入語音戰國時代",
+  "subtitle": "Fed 升息重返緊縮、微軟 CEO 轟 AI 實驗室賺資安災難財、AI 語音付費大戰，還有特斯拉交出第一台私家 Cybercab。",
+  "categories": [
+    "intl",
+    "ai"
+  ],
+  "accentVar": "--chart-5",
+  "secondaryVar": "--chart-2",
+  "motif": "wave",
+  "stories": [
+    {
+      "id": 0,
+      "key": "intro",
+      "category": "開場",
+      "short": "開場",
+      "title": "開場：星期一不想上班，先聽點比你更忙的世界",
+      "summary": "Fed 還在升息、科技巨頭還在互嗆，星期一瞬間好像沒那麼糟。",
+      "source": "早安！世界又壞掉了",
+      "sourceDate": "2026/12/21"
+    },
+    {
+      "id": 1,
+      "key": "s1",
+      "category": "財經",
+      "short": "Fed 升息",
+      "title": "Fed 12 月升息 1 碼，全球重返高利率緊縮軌道",
+      "summary": "利率區間來到 4%–4.25%，點狀圖暗示 2027 還要再升，降息美夢先放進冰箱。",
+      "source": "經濟日報 / 永豐金證券",
+      "sourceDate": "2026/12/09–24"
+    },
+    {
+      "id": 2,
+      "key": "s2",
+      "category": "AI",
+      "short": "微軟開砲",
+      "title": "微軟執行長痛批 AI 實驗室製造資安危機再趁機賺錢",
+      "summary": "矽谷版的「先賣你炸彈再賣你防彈背心」，只是這句話從同樣在賣 AI 的人嘴裡講出來特別有趣。",
+      "source": "TechCrunch / SecondTalent",
+      "sourceDate": "2026/12"
+    },
+    {
+      "id": 3,
+      "key": "s3",
+      "category": "AI",
+      "short": "語音大戰",
+      "title": "OpenAI、Anthropic 與 Meta 搶攻 AI 語音付費市場",
+      "summary": "文字聊完換語音聊，科技巨頭最大的夢想就是把你的耳機時間也變成月費訂閱。",
+      "source": "SecondTalent",
+      "sourceDate": "2026/12/23"
+    },
+    {
+      "id": 4,
+      "key": "s4",
+      "category": "科技",
+      "short": "Cybercab",
+      "title": "Tesla 交付首輛 Cybercab 給私人買家",
+      "summary": "沒有方向盤也沒有踏板，以後坐在車上只剩一個操作：對著玻璃喊「冷靜一點」。",
+      "source": "TechCrunch",
+      "sourceDate": "2026/12"
+    },
+    {
+      "id": 5,
+      "key": "s5",
+      "category": "AI",
+      "short": "70 個提示詞",
+      "title": "Google 公布 2026 最實用 70 個 AI 提示詞",
+      "summary": "清單很長很用心，但全世界 90% 的人最後還是只會打一句「幫我把這段語氣改委婉一點」。",
+      "source": "Google Blog",
+      "sourceDate": "2026/12/21"
+    },
+    {
+      "id": 6,
+      "key": "outro",
+      "category": "收尾",
+      "short": "收尾",
+      "title": "收尾：週一加油，記得少罵一句多喝一口水",
+      "summary": "剩下的抱怨交給我們節目幫你說完。",
+      "source": "阿哲 × 小薇",
+      "sourceDate": "2026/12/21"
+    }
+  ],
+  "lines": [
+    {
+      "chapter": 0,
+      "speaker": "M",
+      "tag": "開場",
+      "text": "星期一早安！我是阿哲，如果你剛打開行事曆想把星期一右鍵刪除，別急，先聽完我們五則新聞再崩潰。"
+    },
+    {
+      "chapter": 0,
+      "speaker": "F",
+      "tag": "開場",
+      "text": "我是小薇，沒錯，週一咖啡加倍，世界照樣失控，我們直接開聊。"
+    },
+    {
+      "chapter": 1,
+      "speaker": "F",
+      "tag": "新聞",
+      "text": "第一則來看財經大魔王：聯準會 12 月升息 1 碼到 4% 到 4.25%，點狀圖還暗示 2027 年可能再升息，等於正式宣告高利率又回來了。"
+    },
+    {
+      "chapter": 1,
+      "speaker": "M",
+      "tag": "吐槽",
+      "text": "前兩年一堆網紅天天畫線說降息循環來了，結果聯準會一巴掌打回來：降息？你先幫通膨買張乖乖吧。"
+    },
+    {
+      "chapter": 2,
+      "speaker": "M",
+      "tag": "新聞",
+      "text": "第二則有點精彩，微軟執行長公開開砲，痛批部分 AI 實驗室自己製造了資安危機，然後轉頭又大賣資安方案撈錢。"
+    },
+    {
+      "chapter": 2,
+      "speaker": "F",
+      "tag": "補刀",
+      "text": "喔～先放火再賣滅火器，商業模式非常閉環！但我忍不住想小聲問一句，微軟自己賣的資安軟體是不是也很賺啊？"
+    },
+    {
+      "chapter": 3,
+      "speaker": "F",
+      "tag": "新聞",
+      "text": "第三則，AI 正式進入語音戰國時代！OpenAI、Anthropic 跟 Meta 都在狂推更逼真的語音功能，希望消費者掏錢買單。"
+    },
+    {
+      "chapter": 3,
+      "speaker": "M",
+      "tag": "吐槽",
+      "text": "我覺得最尷尬的是，現在大家連真人朋友打電話都不想接了，科技公司卻覺得我們會很想付月費每天跟 AI 講電話。"
+    },
+    {
+      "chapter": 4,
+      "speaker": "M",
+      "tag": "新聞",
+      "text": "第四則，Tesla 終於把第一台 Cybercab 交到私人買家手上了。"
+    },
+    {
+      "chapter": 4,
+      "speaker": "F",
+      "tag": "冷知識",
+      "text": "恭喜第一位車主正式成為人類交通史上最勇敢的 beta 測試員，而且車上連方向盤都沒留給你緊張的時候抓一下。"
+    },
+    {
+      "chapter": 5,
+      "speaker": "F",
+      "tag": "新聞",
+      "text": "壓軸第五則，Google 整理了 2026 年 70 個最實用的 AI 提示詞懶人包。"
+    },
+    {
+      "chapter": 5,
+      "speaker": "M",
+      "tag": "吐槽",
+      "text": "謝謝 Google 這麼用心，但我的人生裡真正會用到的提示詞其實只有兩個：「幫我把這封拒絕信寫得像我很抱歉」跟「總結一下這份我根本沒看的 PDF」。"
+    },
+    {
+      "chapter": 6,
+      "speaker": "F",
+      "tag": "收尾",
+      "text": "哈哈完全中肯！祝大家星期一順利存活，我們週三見！"
+    },
+    {
+      "chapter": 6,
+      "speaker": "M",
+      "tag": "收尾",
+      "text": "掰掰～"
+    }
+  ],
+  "totalSec": 118.374,
+  "audio": "episodes/ep-040.mp3",
+  "timings": [
+    {
+      "start": 1.23,
+      "end": 9.746,
+      "dur": 8.516
+    },
+    {
+      "start": 9.946,
+      "end": 15.608,
+      "dur": 5.661
+    },
+    {
+      "start": 16.608,
+      "end": 28.494,
+      "dur": 11.887
+    },
+    {
+      "start": 28.694,
+      "end": 37.588,
+      "dur": 8.894
+    },
+    {
+      "start": 38.588,
+      "end": 47.979,
+      "dur": 9.391
+    },
+    {
+      "start": 48.179,
+      "end": 57.765,
+      "dur": 9.586
+    },
+    {
+      "start": 58.765,
+      "end": 68.588,
+      "dur": 9.822
+    },
+    {
+      "start": 68.788,
+      "end": 77.037,
+      "dur": 8.249
+    },
+    {
+      "start": 78.037,
+      "end": 83.194,
+      "dur": 5.157
+    },
+    {
+      "start": 83.394,
+      "end": 92.217,
+      "dur": 8.823
+    },
+    {
+      "start": 93.217,
+      "end": 98.872,
+      "dur": 5.655
+    },
+    {
+      "start": 99.072,
+      "end": 110.136,
+      "dur": 11.064
+    },
+    {
+      "start": 111.136,
+      "end": 116.289,
+      "dur": 5.153
+    },
+    {
+      "start": 116.489,
+      "end": 116.994,
+      "dur": 0.505
+    }
+  ]
+}
