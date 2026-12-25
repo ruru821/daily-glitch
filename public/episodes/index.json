@@ -1,5 +1,24 @@
 [
   {
+    "id": "ep-048-20261225",
+    "number": "EP.048",
+    "date": "2026/12/25",
+    "dayLabel": "週五晨間更新",
+    "title": "聖誕節不放假，新聞繼續加班",
+    "subtitle": "今天帶你快速掃過4則國際、3則科技與1則台灣壓軸新聞，上班族趕快來加減聽E下！",
+    "categories": [
+      "intl",
+      "tech",
+      "tw"
+    ],
+    "totalSec": 594.524,
+    "newsCount": 8,
+    "accentVar": "--chart-1",
+    "secondaryVar": "--chart-2",
+    "motif": "radio",
+    "audio": "episodes/ep-048-20261225.mp3"
+  },
+  {
     "id": "ep-047-20261225",
     "number": "EP.047",
     "date": "2026/12/25",
