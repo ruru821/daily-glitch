@@ -63,7 +63,7 @@ python3 -m http.server 8080 --directory public
 在 GitHub Repo `Settings → Secrets and variables → Actions → Variables` 新增：
 - `MALE_VOICE`：預設 `zh-TW-YunJheNeural`（萬年，道地台灣男聲）
 - `FEMALE_VOICE`：預設 `zh-TW-HsiaoChenNeural`（富貴，台灣女聲；也可改為 `zh-TW-HsiaoYuNeural`）
-- `MALE_RATE` / `FEMALE_RATE`：預設 **`+20%`**（1.2 倍自然對談語速）
+- `MALE_RATE` / `FEMALE_RATE`：預設 **`+4%` / `+5%`**（自然真人語速，搭配句內靜音壓縮降低 AI 頓感，每集目標 **6–8 分鐘**）
 
 ## 自動清理舊集數（防止 GitHub 空間爆滿）
 

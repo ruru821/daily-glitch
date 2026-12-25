@@ -46,6 +46,7 @@ from config import (
     SAMPLE_RATE,
     TARGET_MAX_CHARS,
     TARGET_MIN_CHARS,
+    TARGET_MIN_LINES,
 )
 
 TW_TZ = timezone(timedelta(hours=8))
@@ -168,30 +169,21 @@ def build_script_prompt(candidates: list[dict], today_str: str, ep_num: str) -> 
 
     return f"""請擔任台灣晨間新聞 Podcast《早安！世界又壞掉了》的雙人編劇，撰寫 {today_str} 的 {ep_num}。
 
-【兩位主持人】
-- M（萬年，男）：講話超像你那個在科技業加班到眼神死的朋友，冷面吐槽、愛講幹話、偶爾突然丟出一個超準的生活比喻。
-- F（富貴，女）：重度滑脆（Threads）成癮者、反應超快、擅長用台灣人日常崩潰情境補刀，講話帶點傻眼又好笑的語氣。
+【兩位主持人與化學反應（抓台灣《百靈果 News》那種大人系、喝酒聊天、嘴賤又超好笑的默契）】
+- M（萬年，男）：直男幹話王、科技業社畜、講話冷面又欠揍，擅長用感情史、渣男比喻、職場黑話跟成年人懂的梗把嚴肅新聞講到超荒謬。
+- F（富貴，女）：毒舌派、重度滑脆（Threads）成癮、膽大嘴快、笑點低又愛開車補刀，最愛當場拆穿政客裝聖人、科技老闆畫大餅與大企業公關廢話。
 
-【語氣關鍵：要像真實台灣人在 Threads（脆）上聊天，千萬不要像主播或作文！】
-- 大量使用自然台灣口語節奏：例如「欸不是」「真的假的啦」「笑死」「我認真說」「超扯」「傻眼」「蛤？」「阿不就」「先不要」「拜託一下」「聽你在唬爛」「沒在開玩笑」「好啦講認真的」「重點是…」「懂的都懂」「根本大型翻車現場」「原地社死」「這波我真的不行」「太荒謬了吧」。
-- 句子要**短、碎、有呼吸感、像真人錄音現場鬥嘴**，每一輪盡量 15～45 字左右，可以互相打斷、接話、懷疑對方，不要寫那種一講 120 字像在念新聞稿的長段落！
-- 多用台灣日常生活比喻：手搖飲／珍奶、台鐵誤點、租屋處冷氣不冷、下班被老闆 tag、信用卡帳單、搶演唱會票、超商微波便當、年終獎金、拜乖乖、房貸、通勤塞車、滑脆演算法。
-- 絕對禁止：
-  1. 不要念「哈哈哈哈」「呵呵」「嗯哼」等書面笑聲。
-  2. 嚴禁中國用語：視頻、軟件、網絡、信息、立馬、小夥伴、絕絕子、破防、吃瓜、內捲、寶子、給力、顏值。
-  3. 避免翻譯腔（例如「這簡直是一個令人震驚的發展」「作為一個……」「這提醒了我們……」），改用台灣人真的會脫口而出的講法。
-  4. 嚴禁造謠、仇恨言論或惡意人身攻擊，吐槽要針對事件荒謬處與大公司話術。
+【語氣關鍵：真實台灣人聊天感＋大人系微 18 禁／政治不正確吐槽】
+- 風格要像兩個熟透的台灣大人在錄音室邊喝威士忌邊靠北世界，敢講大實話、愛反諷政治正確的虛偽包裝、偶爾帶點輕度大人系／曖昧雙關／兩性感情渣事（例如前任、砲友、畫大餅、養魚、冷暴力、已讀不回、職場被情緒勒索、喝掛宿醉、刷卡破產）。
+- 大量使用自然台灣口語節奏：「欸不是」「真的假的啦」「笑死」「我認真說」「超扯」「傻眼」「蛤？」「阿不就」「先不要」「拜託一下」「聽你在唬爛」「沒在開玩笑」「好啦講認真的」「嘴上說不要身體很誠實」「這根本渣男語錄」「懂的都懂」「大型翻車現場」「原地社死」。
+- 句子要**自然連貫、不要刻意碎成太多句號**（句號太多會讓 AI 配音出現機械頓感！），用自然的逗號跟口語連接詞（像是「啊結果咧」「重點是」「你想想看」）讓語氣流暢；每輪約 30～65 字。
+- 絕對邊界（保持幽默不翻車）：可以嗆政客、財團、科技巨頭的虛偽與荒謬，但**嚴禁仇恨言論、種族／性別／身障歧視字眼、露骨色情描述、造謠或惡意人身攻擊**。
+- 嚴禁中國用語（視頻、軟件、網絡、信息、立馬、小夥伴、絕絕子、破防、吃瓜、內捲、寶子、給力、顏值），也不要寫「哈哈哈哈」「呵呵」「嗯哼」等書面笑聲，不要有翻譯腔。
 
-【對話範例感（抓這個節奏，不要照抄）】
-- M：「欸富貴，妳今天早上滑脆了沒？我剛看到一則超扯的。」
-- F：「先不要，我咖啡還沒喝完，拜託不要又是哪間科技公司翻車。」
-- M：「恭喜妳猜對了，而且這次翻得超漂亮。」
-- F：「蛤？真的假的啦，快講！」
-
-【硬性規格】
-1. 從下方候選新聞精選「最值得聊、最有吐槽點」的 {MAX_STORIES} 則（2 國際 + 3 科技/AI，或 3 國際 + 2 科技/AI）。
-2. 全集對話總字數請控制在 {TARGET_MIN_CHARS}～{TARGET_MAX_CHARS} 個中文字之間（在 1.2 倍自然語速下約 6～8 分鐘，嚴格不超過 10 分鐘）。
-3. 整集共約 36～48 句短促來回對談，每則新聞約 6～9 句。
+【硬性長度規格：務必落在 6～8 分鐘！】
+1. 從下方候選新聞精選「最有爆點、最適合嘴」的 **{MAX_STORIES} 則**（盡量 2 國際 + 3 科技/AI，或 3 國際 + 2 科技/AI）。
+2. **全集對話總字數必須達到 {TARGET_MIN_CHARS}～{TARGET_MAX_CHARS} 個中文字**（正常語速下約 **6:00～8:00**，絕不能只寫 1,200 字就草草收尾！）。
+3. **整集共 {TARGET_MIN_LINES}～50 句來回對談**：開場 4 句 → 每則新聞聊 **7～9 句**（包含事件背景＋吐槽＋生活比喻＋彼此互相嘴）→ 收尾 3～4 句。
 4. 嚴格忠於下方新聞事實，不可捏造數字或沒發生的事；保留正確來源媒體與原始連結。
 
 【候選新聞素材】
@@ -199,12 +191,12 @@ def build_script_prompt(candidates: list[dict], today_str: str, ep_num: str) -> 
 
 【輸出格式：僅輸出純 JSON，不要加任何 markdown 說明文字】
 {{
-  "title": "像脆上會爆紅的毒舌短標題（18字內）",
-  "subtitle": "一句口語總結本集重點（55字內）",
+  "title": "像百靈果或脆上會爆紅的毒舌短標題（18字內）",
+  "subtitle": "一句大人系口語總結本集重點（55字內）",
   "categories": ["intl", "ai"],
   "stories": [
-    {{ "id": 0, "key": "intro", "category": "開場", "short": "開場", "title": "開場：{today_str} 早安盤點", "summary": "...", "source": "早安！世界又壞掉了", "sourceDate": "{today_str}", "url": "" }},
-    {{ "id": 1, "key": "s1", "category": "國際或科技或AI或財經", "short": "4至6字短標", "title": "繁中新聞標題", "summary": "一句台灣口語毒舌摘要", "source": "原始媒體名稱", "sourceDate": "{today_str}", "url": "原始新聞連結" }},
+    {{ "id": 0, "key": "intro", "category": "開場", "short": "開場", "title": "開場：{today_str} 早安幹話時間", "summary": "...", "source": "早安！世界又壞掉了", "sourceDate": "{today_str}", "url": "" }},
+    {{ "id": 1, "key": "s1", "category": "國際或科技或AI或財經", "short": "4至6字短標", "title": "繁中新聞標題", "summary": "一句毒舌摘要", "source": "原始媒體名稱", "sourceDate": "{today_str}", "url": "原始新聞連結" }},
     {{ "id": 6, "key": "outro", "category": "收尾", "short": "收尾", "title": "收尾", "summary": "...", "source": "萬年 × 富貴", "sourceDate": "{today_str}", "url": "" }}
   ],
   "lines": [
@@ -389,17 +381,47 @@ def fallback_template_script(candidates: list[dict], today_str: str) -> dict:
     }
 
 
+def script_char_count(script: dict) -> int:
+    return sum(len(str(l.get("text", "")).strip()) for l in script.get("lines", []))
+
+
 def generate_script(candidates: list[dict], today_str: str, ep_num: str, allow_template: bool) -> dict:
     prompt = build_script_prompt(candidates, today_str, ep_num)
     gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
     openai_key = os.getenv("OPENAI_API_KEY", "").strip()
 
-    if gemini_key:
-        print("Generating script via Gemini API...", flush=True)
-        return call_gemini(prompt, gemini_key)
-    if openai_key:
-        print("Generating script via OpenAI-compatible API...", flush=True)
-        return call_openai_compat(prompt, openai_key)
+    def call_llm(p: str) -> dict:
+        if gemini_key:
+            return call_gemini(p, gemini_key)
+        return call_openai_compat(p, openai_key)
+
+    if gemini_key or openai_key:
+        print(f"Generating script via {'Gemini' if gemini_key else 'OpenAI-compatible'} API...", flush=True)
+        script = call_llm(prompt)
+        chars = script_char_count(script)
+        n_lines = len(script.get("lines", []))
+        print(f"  [script] initial draft: {n_lines} lines, {chars} chars", flush=True)
+
+        # Auto-expand once if draft is too short for the 6–8 min target
+        if chars < 1950 or n_lines < 32:
+            print(f"  [script] draft too short (<1950 chars or <32 lines), running expansion pass...", flush=True)
+            expand_prompt = f"""你剛寫的這集《早安！世界又壞掉了》草稿只有 {n_lines} 句、{chars} 字，錄出來會太短（不到 6 分鐘）。
+請在「完全保留原本 5 則新聞事實、來源、連結」的前提下，把每則新聞的雙人鬥嘴拉長擴寫，**加多萬年（M）和富貴（F）之間百靈果式的大人系吐槽、生活幹話比喻、互相插嘴補刀**，讓整體對話達到 **{TARGET_MIN_CHARS}～{TARGET_MAX_CHARS} 個中文字、38～48 句來回對話**（目標 6:00～8:00），句子維持自然連貫台灣口語、不要太多句號、不要中國用語。
+
+只輸出擴寫後的完整純 JSON（相同結構，不要加 markdown 說明）：
+{json.dumps(script, ensure_ascii=False)}
+"""
+            try:
+                expanded = call_llm(expand_prompt)
+                e_chars = script_char_count(expanded)
+                e_lines = len(expanded.get("lines", []))
+                print(f"  [script] expanded draft: {e_lines} lines, {e_chars} chars", flush=True)
+                if e_chars > chars and expanded.get("lines"):
+                    script = expanded
+            except Exception as e:
+                print(f"  [script warn] expansion failed ({e}), keeping initial draft", flush=True)
+        return script
+
     if allow_template:
         print("No LLM API key found; using RSS template dry-run script.", flush=True)
         return fallback_template_script(candidates, today_str)
@@ -419,7 +441,7 @@ def decode_mp3_to_pcm(path: Path) -> list[int]:
     return samples
 
 
-def trim_silence(samples: list[int], thresh: int = 240, pad_ms: int = 50) -> list[int]:
+def trim_silence(samples: list[int], thresh: int = 200, pad_ms: int = 28) -> list[int]:
     n = len(samples)
     start = 0
     while start < n and abs(samples[start]) < thresh:
@@ -429,6 +451,61 @@ def trim_silence(samples: list[int], thresh: int = 240, pad_ms: int = 50) -> lis
         end -= 1
     pad = int(SAMPLE_RATE * pad_ms / 1000)
     return samples[max(0, start - pad):min(n, end + pad)]
+
+
+def compress_internal_pauses(
+    samples: list[int],
+    thresh: int = 220,
+    max_pause_ms: int = 250,
+    target_pause_ms: int = 145,
+    fade_ms: int = 10,
+) -> tuple[list[int], int]:
+    """Shorten overly long AI dead-air pauses inside a spoken line with gentle crossfade."""
+    if not samples:
+        return samples, 0
+    arr = np.asarray(samples, dtype=np.int16)
+    n = len(arr)
+    max_len = int(SAMPLE_RATE * max_pause_ms / 1000)
+    target_len = int(SAMPLE_RATE * target_pause_ms / 1000)
+    half_target = target_len // 2
+    fade_len = min(half_target, int(SAMPLE_RATE * fade_ms / 1000))
+
+    silent = np.abs(arr) < thresh
+    # Find contiguous silent runs using diff on padded bool mask
+    padded = np.concatenate(([False], silent, [False]))
+    starts = np.flatnonzero(padded[1:] & ~padded[:-1])
+    ends = np.flatnonzero(~padded[1:] & padded[:-1])
+
+    out_parts = []
+    cursor = 0
+    trimmed_samples = 0
+
+    for s, e in zip(starts, ends):
+        if s == 0 or e == n:
+            continue
+        run_len = e - s
+        if run_len <= max_len:
+            continue
+        # Keep head up to s + half_target and resume from e - half_target with fade
+        head = arr[cursor:s + half_target].astype(np.float32)
+        tail_start = e - half_target
+        if fade_len > 0 and len(head) >= fade_len:
+            head[-fade_len:] *= np.linspace(1.0, 0.0, fade_len, dtype=np.float32)
+        out_parts.append(head.astype(np.int16))
+
+        fade_in_slice = arr[tail_start:tail_start + fade_len].astype(np.float32)
+        if fade_len > 0 and len(fade_in_slice) == fade_len:
+            fade_in_slice *= np.linspace(0.0, 1.0, fade_len, dtype=np.float32)
+            out_parts.append(fade_in_slice.astype(np.int16))
+            cursor = tail_start + fade_len
+        else:
+            cursor = tail_start
+        trimmed_samples += run_len - (half_target * 2)
+
+    if trimmed_samples == 0:
+        return samples, 0
+    out_parts.append(arr[cursor:])
+    return np.concatenate(out_parts).tolist(), trimmed_samples
 
 
 def make_silence(seconds: float) -> list[int]:
@@ -485,15 +562,13 @@ def encode_pcm_to_mp3(all_samples: list[int], out_path: Path):
 
 
 def clean_for_tts(text: str) -> str:
-    return (
-        text.strip()
-        .replace("——", "，")
-        .replace("～", "")
-        .replace("「", "")
-        .replace("」", "")
-        .replace("『", "")
-        .replace("』", "")
-    )
+    t = text.strip()
+    t = t.replace("——", "，").replace("……", "，").replace("…", "，").replace("...", "，")
+    t = t.replace("～", "").replace("「", "").replace("」", "").replace("『", "").replace("』", "")
+    # Merge repeated punctuation that causes stiff robotic pauses
+    t = re.sub(r"[，,]{2,}", "，", t)
+    t = re.sub(r"[。！？!?]{2,}", lambda m: m.group(0)[0], t)
+    return t
 
 
 def norm_chars(text: str) -> str:
@@ -556,11 +631,8 @@ def slice_batch_pcm(full_pcm: list[int], marks: list[tuple[float, float, str]], 
         s1 = min(total_len, int(round((end_sec + 0.06) * SAMPLE_RATE)))
         if s1 <= s0:
             return None
-        slices.append(trim_silence(full_pcm[s0:s1], thresh=200, pad_ms=40))
+        slices.append(trim_silence(full_pcm[s0:s1], thresh=190, pad_ms=28))
 
-    if mi < len(marks):
-        # Allow minor mismatch only if all lines got reasonable audio
-        pass
     return slices if len(slices) == len(lines_text) else None
 
 
@@ -615,17 +687,25 @@ async def render_episode_audio(lines: list[dict], out_mp3: Path, tmp_dir: Path) 
                 await synth_line(seg_txt, spk, seg_path)
                 line_pcms[orig_i] = trim_silence(decode_mp3_to_pcm(seg_path))
 
+    # Smooth internal AI pauses across every line for natural human flow
+    total_trimmed_samples = 0
+    for idx in range(len(lines)):
+        smoothed, cut = compress_internal_pauses(line_pcms[idx])
+        line_pcms[idx] = smoothed
+        total_trimmed_samples += cut
+    print(f"  [dsp] compressed {total_trimmed_samples / SAMPLE_RATE:.2f}s of stiff AI internal pauses", flush=True)
+
     all_pcm: list[int] = []
     timings = []
     all_pcm.extend(make_chime("intro"))
-    all_pcm.extend(make_silence(0.15))
+    all_pcm.extend(make_silence(0.12))
     prev_chapter = lines[0]["chapter"]
 
     for idx, line in enumerate(lines):
         if line["chapter"] != prev_chapter:
-            all_pcm.extend(make_silence(0.20))
+            all_pcm.extend(make_silence(0.14))
             all_pcm.extend(make_chime("chapter"))
-            all_pcm.extend(make_silence(0.16))
+            all_pcm.extend(make_silence(0.11))
             prev_chapter = line["chapter"]
 
         pcm = line_pcms[idx]
@@ -638,10 +718,10 @@ async def render_episode_audio(lines: list[dict], out_mp3: Path, tmp_dir: Path) 
             "dur": round(end_sec - start_sec, 3),
         })
         if idx < len(lines) - 1 and lines[idx + 1]["chapter"] == line["chapter"]:
-            # Snappy conversational turn gap
-            all_pcm.extend(make_silence(0.14))
+            # Tight natural podcast co-host turnaround (~95ms)
+            all_pcm.extend(make_silence(0.095))
 
-    all_pcm.extend(make_silence(0.24))
+    all_pcm.extend(make_silence(0.20))
     all_pcm.extend(make_chime("outro"))
     encode_pcm_to_mp3(all_pcm, out_mp3)
     return round(len(all_pcm) / SAMPLE_RATE, 3), timings
