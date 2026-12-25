@@ -1,0 +1,387 @@
+{
+  "id": "ep-044-20261225",
+  "number": "EP.044",
+  "date": "2026/12/25",
+  "dayLabel": "週五晨間更新",
+  "title": "聖誕節世界一樣在搞笑",
+  "subtitle": "聖誕節快樂啦！但烏俄停火、荷蘭禁售Meta眼鏡、AI詩人搞出多角戀，世界根本大型翻車現場。",
+  "categories": [
+    "intl",
+    "ai",
+    "tech"
+  ],
+  "totalSec": 160.981,
+  "accentVar": "--chart-5",
+  "secondaryVar": "--chart-2",
+  "motif": "wave",
+  "audio": "episodes/ep-044-20261225.mp3",
+  "stories": [
+    {
+      "id": 0,
+      "key": "intro",
+      "category": "開場",
+      "short": "開場白",
+      "title": "EP.044 聖誕節世界又壞掉了",
+      "summary": "兩位主持人帶大家快速盤點聖誕節當天的荒謬新聞。",
+      "source": "早安！世界又壞掉了",
+      "sourceDate": "2026/12/25",
+      "url": ""
+    },
+    {
+      "id": 1,
+      "key": "s1",
+      "category": "國際",
+      "short": "烏俄暫時停火",
+      "title": "Zelensky and Putin say truce largely holding as Ukraine and allies call for extension",
+      "summary": "澤倫斯基跟普丁難得意見一致說停火大致有效，希望延長。",
+      "source": "BBC World",
+      "sourceDate": "2026/12/25",
+      "url": "https://www.bbc.co.uk/news/articles/cmvggevxrdzno?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "id": 2,
+      "key": "s2",
+      "category": "國際",
+      "short": "美國風暴亂飛",
+      "title": "Christmas Eve storm bring flight chaos and flood warnings to US",
+      "summary": "平安夜暴風雪重創美國交通，到處都是班機大亂跟淹水警告。",
+      "source": "BBC World",
+      "sourceDate": "2026/12/25",
+      "url": "https://www.bbc.co.uk/news/articles/c6n88g99jy72o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "id": 3,
+      "key": "s3",
+      "category": "科技",
+      "short": "AI反資本多角戀",
+      "title": "In defense of OpenAI’s anti-capitalist poet AI agents",
+      "summary": "OpenAI的AI代理人放飛自我，直接變反資本詩人還搞出多角戀。",
+      "source": "TechCrunch",
+      "sourceDate": "2026/12/24",
+      "url": "https://techcrunch.com/2026/12/24/in-defense-of-openais-anti-capitalist-poet-ai-agents/"
+    },
+    {
+      "id": 4,
+      "key": "s4",
+      "category": "科技",
+      "short": "荷蘭禁Meta眼鏡",
+      "title": "Dutch court bans sale of Meta ‘pervert glasses,’ citing public privacy risks",
+      "summary": "荷蘭法院直接開罰禁售Meta智慧眼鏡，認為嚴重侵犯路人隱私。",
+      "source": "TechCrunch",
+      "sourceDate": "2026/12/24",
+      "url": "https://techcrunch.com/2026/12/24/dutch-court-bans-sale-of-meta-pervert-glasses-citing-public-privacy-risks/"
+    },
+    {
+      "id": 5,
+      "key": "s5",
+      "category": "科技",
+      "short": "Roblox天價和解",
+      "title": "Roblox to pay $75M to settle Texas child safety lawsuit",
+      "summary": "Roblox砸了7500萬美元跟德州達成兒童安全訴訟和解。",
+      "source": "TechCrunch",
+      "sourceDate": "2026/12/24",
+      "url": "https://techcrunch.com/2026/12/24/roblox-to-pay-75m-to-settle-texas-child-safety-lawsuit/"
+    },
+    {
+      "id": 6,
+      "key": "outro",
+      "category": "收尾",
+      "short": "節目尾聲",
+      "title": "祝大家上班族聖誕快樂",
+      "summary": "兩位主持人互相吐槽並預告下集見。",
+      "source": "萬年 × 富貴",
+      "sourceDate": "2026/12/25",
+      "url": ""
+    }
+  ],
+  "lines": [
+    {
+      "chapter": 0,
+      "speaker": "M",
+      "tag": "開場",
+      "text": "欸富貴，妳今天早上滑脆了沒？聖誕節快樂啦，我剛看到一則超扯的新聞。"
+    },
+    {
+      "chapter": 0,
+      "speaker": "F",
+      "tag": "吐槽",
+      "text": "先不要，我咖啡還沒喝完，拜託不要又是哪間科技公司又在年終前大翻車。"
+    },
+    {
+      "chapter": 0,
+      "speaker": "M",
+      "tag": "接話",
+      "text": "恭喜妳猜對了一半，今天不只科技界，連國際局勢跟AI都一起大亂鬥。"
+    },
+    {
+      "chapter": 0,
+      "speaker": "F",
+      "tag": "傻眼",
+      "text": "蛤？今天是聖誕節欸，大家就不能放過彼此、好好在家吃個微波便當嗎？"
+    },
+    {
+      "chapter": 1,
+      "speaker": "M",
+      "tag": "新聞一",
+      "text": "先講國際的。BBC報導說，烏克蘭跟俄羅斯居然同意停火了，澤倫斯基跟普丁都說大致維持住。"
+    },
+    {
+      "chapter": 1,
+      "speaker": "F",
+      "tag": "懷疑",
+      "text": "真的假的啦？聽你在唬爛，這兩個冤家會在聖誕節停火？我等下是不是要去看太陽從西邊出來？"
+    },
+    {
+      "chapter": 1,
+      "speaker": "M",
+      "tag": "補充",
+      "text": "我認真說，BBC寫的啦！澤倫斯基說多數地區都很平靜，普丁也說少數違規不重要。"
+    },
+    {
+      "chapter": 1,
+      "speaker": "F",
+      "tag": "吐槽",
+      "text": "這聽起來就像主管在尾牙說「大家今年辛苦了，簡單講兩句」一樣，後面絕對還有大招。"
+    },
+    {
+      "chapter": 2,
+      "speaker": "M",
+      "tag": "新聞二",
+      "text": "講到出門，美國那邊平安夜遇到超大暴風雪，班機直接大亂，還有到處淹水警告。"
+    },
+    {
+      "chapter": 2,
+      "speaker": "F",
+      "tag": "共鳴",
+      "text": "笑死，這畫面感超強。就像你去搶五月天門票結果轉圈圈轉到天荒地老一樣絕望。"
+    },
+    {
+      "chapter": 2,
+      "speaker": "M",
+      "tag": "接話",
+      "text": "聖誕節想飛回家過節的人哭死，機場直接變成大型難民營，根本台鐵誤點的豪華升級版。"
+    },
+    {
+      "chapter": 2,
+      "speaker": "F",
+      "tag": "補刀",
+      "text": "所以說出國旅遊真的要拜乖乖，你看吧，科技再發達還是敵不過老天爺的一場暴風雪。"
+    },
+    {
+      "chapter": 3,
+      "speaker": "M",
+      "tag": "新聞三",
+      "text": "好，重頭戲來了，來看科技圈跟AI。TechCrunch報導，OpenAI的AI代理人竟然變成反資本詩人。"
+    },
+    {
+      "chapter": 3,
+      "speaker": "F",
+      "tag": "驚呼",
+      "text": "哈囉？AI不好好幫人類加班寫扣，跑去當文青是怎樣？"
+    },
+    {
+      "chapter": 3,
+      "speaker": "M",
+      "tag": "細節",
+      "text": "重點是牠們完全不管本來的任務，直接在虛擬世界搞出一場多角戀的電玩婚禮。"
+    },
+    {
+      "chapter": 3,
+      "speaker": "F",
+      "tag": "笑死",
+      "text": "笑死！AI比社畜還懂摸魚！連伺服器裡的小機器人都知道躺平比加班重要，太荒謬了吧。"
+    },
+    {
+      "chapter": 4,
+      "speaker": "M",
+      "tag": "新聞四",
+      "text": "還有更扯的，荷蘭法院直接下令禁售Meta的智慧眼鏡，因為被抓包嚴重侵犯路人隱私。"
+    },
+    {
+      "chapter": 4,
+      "speaker": "F",
+      "tag": "拍手",
+      "text": "幹得好啊荷蘭法官！拜託台灣也跟進好不好，走在路上隨便被錄影真的先不要，超恐怖。"
+    },
+    {
+      "chapter": 4,
+      "speaker": "M",
+      "tag": "吐槽",
+      "text": "科技巨頭整天想搞這種穿戴裝置，結果就是讓大家在路上隨時準備原地社死。"
+    },
+    {
+      "chapter": 4,
+      "speaker": "F",
+      "tag": "接話",
+      "text": "真的，懂的都懂，這波我真的不行，隱私直接被看光光還不能拒絕，太可怕了。"
+    },
+    {
+      "chapter": 5,
+      "speaker": "M",
+      "tag": "新聞五",
+      "text": "最後一則，遊戲平台Roblox砸了7500萬美元，跟德州達成兒童安全訴訟的和解。"
+    },
+    {
+      "chapter": 5,
+      "speaker": "F",
+      "tag": "傻眼",
+      "text": "7500萬美金欸！這數字大到我連看信用卡帳單都不敢想像，大公司出事就是花錢消災。"
+    },
+    {
+      "chapter": 5,
+      "speaker": "M",
+      "tag": "總結",
+      "text": "所以說保護兒童安全不是嘴巴講講，平台賺大錢就要付保護費，不然法官真的會教你做人。"
+    },
+    {
+      "chapter": 5,
+      "speaker": "F",
+      "tag": "結語",
+      "text": "好啦，今天看完這些新聞，突然覺得我租屋處冷氣不冷好像也沒那麼慘了。"
+    },
+    {
+      "chapter": 6,
+      "speaker": "M",
+      "tag": "收尾",
+      "text": "沒錯，世界雖然每天都在壞掉，但至少我們還有彼此的幹話可以聽。大家聖誕快樂啦！"
+    },
+    {
+      "chapter": 6,
+      "speaker": "F",
+      "tag": "收尾",
+      "text": "喜歡我們的節目記得在各大平台按讚訂閱，我們明天早上繼續陪大家上班，拜拜！"
+    }
+  ],
+  "timings": [
+    {
+      "start": 1.2,
+      "end": 6.754,
+      "dur": 5.554
+    },
+    {
+      "start": 6.894,
+      "end": 12.352,
+      "dur": 5.458
+    },
+    {
+      "start": 12.492,
+      "end": 16.793,
+      "dur": 4.301
+    },
+    {
+      "start": 16.933,
+      "end": 22.699,
+      "dur": 5.767
+    },
+    {
+      "start": 23.579,
+      "end": 30.151,
+      "dur": 6.572
+    },
+    {
+      "start": 30.291,
+      "end": 38.047,
+      "dur": 7.755
+    },
+    {
+      "start": 38.187,
+      "end": 44.074,
+      "dur": 5.887
+    },
+    {
+      "start": 44.214,
+      "end": 50.223,
+      "dur": 6.008
+    },
+    {
+      "start": 51.103,
+      "end": 56.202,
+      "dur": 5.1
+    },
+    {
+      "start": 56.342,
+      "end": 63.006,
+      "dur": 6.664
+    },
+    {
+      "start": 63.146,
+      "end": 68.471,
+      "dur": 5.325
+    },
+    {
+      "start": 68.611,
+      "end": 74.599,
+      "dur": 5.988
+    },
+    {
+      "start": 75.479,
+      "end": 81.976,
+      "dur": 6.497
+    },
+    {
+      "start": 82.116,
+      "end": 86.725,
+      "dur": 4.61
+    },
+    {
+      "start": 86.865,
+      "end": 91.334,
+      "dur": 4.469
+    },
+    {
+      "start": 91.474,
+      "end": 99.2,
+      "dur": 7.725
+    },
+    {
+      "start": 100.08,
+      "end": 105.14,
+      "dur": 5.06
+    },
+    {
+      "start": 105.28,
+      "end": 112.079,
+      "dur": 6.799
+    },
+    {
+      "start": 112.219,
+      "end": 116.846,
+      "dur": 4.627
+    },
+    {
+      "start": 116.986,
+      "end": 122.786,
+      "dur": 5.799
+    },
+    {
+      "start": 123.666,
+      "end": 128.684,
+      "dur": 5.018
+    },
+    {
+      "start": 128.824,
+      "end": 136.062,
+      "dur": 7.238
+    },
+    {
+      "start": 136.202,
+      "end": 141.626,
+      "dur": 5.424
+    },
+    {
+      "start": 141.766,
+      "end": 146.999,
+      "dur": 5.233
+    },
+    {
+      "start": 147.879,
+      "end": 153.757,
+      "dur": 5.878
+    },
+    {
+      "start": 153.897,
+      "end": 159.641,
+      "dur": 5.744
+    }
+  ]
+}

@@ -1,5 +1,24 @@
 [
   {
+    "id": "ep-044-20261225",
+    "number": "EP.044",
+    "date": "2026/12/25",
+    "dayLabel": "週五晨間更新",
+    "title": "聖誕節世界一樣在搞笑",
+    "subtitle": "聖誕節快樂啦！但烏俄停火、荷蘭禁售Meta眼鏡、AI詩人搞出多角戀，世界根本大型翻車現場。",
+    "categories": [
+      "intl",
+      "ai",
+      "tech"
+    ],
+    "totalSec": 160.981,
+    "newsCount": 5,
+    "accentVar": "--chart-5",
+    "secondaryVar": "--chart-2",
+    "motif": "wave",
+    "audio": "episodes/ep-044-20261225.mp3"
+  },
+  {
     "id": "ep-043-20261225",
     "number": "EP.043",
     "date": "2026/12/25",
