@@ -166,30 +166,46 @@ def build_script_prompt(candidates: list[dict], today_str: str, ep_num: str) -> 
         )
     news_text = "\n".join(bullet_lines)
 
-    return f"""請擔任台灣晨間新聞 Podcast《早安！世界又壞掉了》（Daily Glitch）的雙人編劇，撰寫 {today_str} 的 {ep_num}。
+    return f"""請擔任台灣晨間新聞 Podcast《早安！世界又壞掉了》的雙人編劇，撰寫 {today_str} 的 {ep_num}。
 
-【硬性要求】
-1. 從下方候選新聞中精選「最值得聊、最有吐槽點」的 {MAX_STORIES} 則（盡量 2 則國際 + 3 則科技/AI，或 3 則國際 + 2 則科技/AI）。
-2. 全集對話總字數請控制在 {TARGET_MIN_CHARS}～{TARGET_MAX_CHARS} 個中文字之間（實測語速約 6～8.5 分鐘，絕對不能超過 10 分鐘）。
-3. 必須是「繁體中文＋台灣自然口語」（避免中國用語如視頻、軟件、網絡、信息、立馬），風格幽默、帶點冷面嘲諷與神比喻，但嚴禁造謠、仇恨或低俗人身攻擊。
-4. 雙人角色：
-   - M（阿哲，男）：前苦命工程師、數據控、冷面吐槽王
-   - F（小薇，女）：國際線觀察家、語速快、毒舌補刀手
-   兩人要自然一搭一唱（不要念「哈哈哈哈」），每則新聞約 5～7 句來回對談。
-5. 嚴格忠於新聞候選內容，不可捏造數字或沒發生的事件。
+【兩位主持人】
+- M（萬年，男）：講話超像你那個在科技業加班到眼神死的朋友，冷面吐槽、愛講幹話、偶爾突然丟出一個超準的生活比喻。
+- F（富貴，女）：重度滑脆（Threads）成癮者、反應超快、擅長用台灣人日常崩潰情境補刀，講話帶點傻眼又好笑的語氣。
+
+【語氣關鍵：要像真實台灣人在 Threads（脆）上聊天，千萬不要像主播或作文！】
+- 大量使用自然台灣口語節奏：例如「欸不是」「真的假的啦」「笑死」「我認真說」「超扯」「傻眼」「蛤？」「阿不就」「先不要」「拜託一下」「聽你在唬爛」「沒在開玩笑」「好啦講認真的」「重點是…」「懂的都懂」「根本大型翻車現場」「原地社死」「這波我真的不行」「太荒謬了吧」。
+- 句子要**短、碎、有呼吸感、像真人錄音現場鬥嘴**，每一輪盡量 15～45 字左右，可以互相打斷、接話、懷疑對方，不要寫那種一講 120 字像在念新聞稿的長段落！
+- 多用台灣日常生活比喻：手搖飲／珍奶、台鐵誤點、租屋處冷氣不冷、下班被老闆 tag、信用卡帳單、搶演唱會票、超商微波便當、年終獎金、拜乖乖、房貸、通勤塞車、滑脆演算法。
+- 絕對禁止：
+  1. 不要念「哈哈哈哈」「呵呵」「嗯哼」等書面笑聲。
+  2. 嚴禁中國用語：視頻、軟件、網絡、信息、立馬、小夥伴、絕絕子、破防、吃瓜、內捲、寶子、給力、顏值。
+  3. 避免翻譯腔（例如「這簡直是一個令人震驚的發展」「作為一個……」「這提醒了我們……」），改用台灣人真的會脫口而出的講法。
+  4. 嚴禁造謠、仇恨言論或惡意人身攻擊，吐槽要針對事件荒謬處與大公司話術。
+
+【對話範例感（抓這個節奏，不要照抄）】
+- M：「欸富貴，妳今天早上滑脆了沒？我剛看到一則超扯的。」
+- F：「先不要，我咖啡還沒喝完，拜託不要又是哪間科技公司翻車。」
+- M：「恭喜妳猜對了，而且這次翻得超漂亮。」
+- F：「蛤？真的假的啦，快講！」
+
+【硬性規格】
+1. 從下方候選新聞精選「最值得聊、最有吐槽點」的 {MAX_STORIES} 則（2 國際 + 3 科技/AI，或 3 國際 + 2 科技/AI）。
+2. 全集對話總字數請控制在 {TARGET_MIN_CHARS}～{TARGET_MAX_CHARS} 個中文字之間（在 1.2 倍自然語速下約 6～8 分鐘，嚴格不超過 10 分鐘）。
+3. 整集共約 36～48 句短促來回對談，每則新聞約 6～9 句。
+4. 嚴格忠於下方新聞事實，不可捏造數字或沒發生的事；保留正確來源媒體與原始連結。
 
 【候選新聞素材】
 {news_text}
 
 【輸出格式：僅輸出純 JSON，不要加任何 markdown 說明文字】
 {{
-  "title": "吸引人又帶嘲諷感的單集標題（18字內）",
-  "subtitle": "一句話總結本集重點（60字內）",
+  "title": "像脆上會爆紅的毒舌短標題（18字內）",
+  "subtitle": "一句口語總結本集重點（55字內）",
   "categories": ["intl", "ai"],
   "stories": [
     {{ "id": 0, "key": "intro", "category": "開場", "short": "開場", "title": "開場：{today_str} 早安盤點", "summary": "...", "source": "早安！世界又壞掉了", "sourceDate": "{today_str}", "url": "" }},
-    {{ "id": 1, "key": "s1", "category": "國際或科技或AI或財經", "short": "4至6字短標", "title": "繁中新聞標題", "summary": "一句毒舌摘要", "source": "原始媒體名稱", "sourceDate": "{today_str}", "url": "原始新聞連結" }},
-    {{ "id": 6, "key": "outro", "category": "收尾", "short": "收尾", "title": "收尾", "summary": "...", "source": "阿哲 × 小薇", "sourceDate": "{today_str}", "url": "" }}
+    {{ "id": 1, "key": "s1", "category": "國際或科技或AI或財經", "short": "4至6字短標", "title": "繁中新聞標題", "summary": "一句台灣口語毒舌摘要", "source": "原始媒體名稱", "sourceDate": "{today_str}", "url": "原始新聞連結" }},
+    {{ "id": 6, "key": "outro", "category": "收尾", "short": "收尾", "title": "收尾", "summary": "...", "source": "萬年 × 富貴", "sourceDate": "{today_str}", "url": "" }}
   ],
   "lines": [
     {{ "chapter": 0, "speaker": "M", "tag": "開場", "text": "..." }},
@@ -344,8 +360,8 @@ def fallback_template_script(candidates: list[dict], today_str: str) -> dict:
         }
     ]
     lines = [
-        {"chapter": 0, "speaker": "M", "tag": "開場", "text": f"哈囉大家早安，今天是 {today_str}，歡迎收聽《早安！世界又壞掉了》，我是阿哲。"},
-        {"chapter": 0, "speaker": "F", "tag": "開場", "text": "我是小薇！現在直接帶大家快速掃描今天最新抓取的國際跟科技新聞。"},
+        {"chapter": 0, "speaker": "M", "tag": "開場", "text": f"早安各位，今天是 {today_str}，歡迎收聽《早安！世界又壞掉了》，我是萬年。"},
+        {"chapter": 0, "speaker": "F", "tag": "開場", "text": "我是富貴！直接帶大家掃描今天最新抓到的國際跟科技新聞。"},
     ]
     for i, item in enumerate(picked, 1):
         stories.append({
@@ -357,10 +373,10 @@ def fallback_template_script(candidates: list[dict], today_str: str) -> dict:
         speaker_a = "F" if i % 2 == 1 else "M"
         speaker_b = "M" if speaker_a == "F" else "F"
         lines.append({"chapter": i, "speaker": speaker_a, "tag": "新聞", "text": f"第 {i} 則來自 {item['source']}：{item['title']}。"})
-        lines.append({"chapter": i, "speaker": speaker_b, "tag": "摘要", "text": item["summary"][:120] or "詳細內容可以點擊右側新聞連結閱讀。"})
+        lines.append({"chapter": i, "speaker": speaker_b, "tag": "摘要", "text": item["summary"][:120] or "詳細內容可以點右側新聞連結看。"})
     stories.append({
         "id": 6, "key": "outro", "category": "收尾", "short": "收尾",
-        "title": "收尾", "summary": "明天早上見！", "source": "阿哲 × 小薇", "sourceDate": today_str, "url": "",
+        "title": "收尾", "summary": "明天早上見！", "source": "萬年 × 富貴", "sourceDate": today_str, "url": "",
     })
     lines.append({"chapter": 6, "speaker": "M", "tag": "收尾", "text": "以上就是今天的快速盤點，設定 GEMINI_API_KEY 後就能自動升級成毒舌雙人吐槽腳本！"})
     lines.append({"chapter": 6, "speaker": "F", "tag": "收尾", "text": "明天早上見，掰掰！"})
@@ -468,44 +484,151 @@ def encode_pcm_to_mp3(all_samples: list[int], out_path: Path):
             container.mux(pkt)
 
 
+def clean_for_tts(text: str) -> str:
+    return (
+        text.strip()
+        .replace("——", "，")
+        .replace("～", "")
+        .replace("「", "")
+        .replace("」", "")
+        .replace("『", "")
+        .replace("』", "")
+    )
+
+
+def norm_chars(text: str) -> str:
+    return re.sub(r"[\s，。！？、；：,.!?;:\"'「」『』（）()—\-]+", "", text).lower()
+
+
+async def synth_batch(lines_text: list[str], speaker: str, out_mp3: Path) -> list[tuple[float, float, str]]:
+    """Synthesize multiple lines of the same speaker in one edge-tts stream and capture SentenceBoundary marks."""
+    voice = FEMALE_VOICE if speaker == "F" else MALE_VOICE
+    rate = FEMALE_RATE if speaker == "F" else MALE_RATE
+    joined = "\n\n".join(lines_text)
+
+    # Give authentic Taiwanese male voice extra retries before falling back
+    max_attempts = 10
+    for attempt in range(max_attempts):
+        try:
+            use_voice = voice if attempt < 8 else ("zh-CN-YunxiNeural" if speaker != "F" else "zh-TW-HsiaoChenNeural")
+            comm = edge_tts.Communicate(text=joined, voice=use_voice, rate=rate)
+            audio = bytearray()
+            marks: list[tuple[float, float, str]] = []
+            async for chunk in comm.stream():
+                if chunk["type"] == "audio":
+                    audio.extend(chunk["data"])
+                elif chunk["type"] == "SentenceBoundary":
+                    marks.append((chunk["offset"] / 1e7, chunk["duration"] / 1e7, chunk.get("text", "")))
+            if len(audio) > 1500 and marks:
+                out_mp3.write_bytes(bytes(audio))
+                print(f"  [tts batch ok] ({speaker} / {use_voice} @ {rate}): {len(lines_text)} lines, {len(marks)} marks, {len(audio)//1024}KB", flush=True)
+                return marks
+        except Exception as e:
+            print(f"  [tts batch retry {attempt+1}/{max_attempts}] ({speaker}): {type(e).__name__}", flush=True)
+            await asyncio.sleep(min(2.5, 0.7 * (attempt + 1)))
+    raise RuntimeError(f"Batched TTS failed for speaker {speaker}")
+
+
+def slice_batch_pcm(full_pcm: list[int], marks: list[tuple[float, float, str]], lines_text: list[str]) -> list[list[int]] | None:
+    """Align SentenceBoundary marks to each input line and slice PCM accurately."""
+    if not marks:
+        return None
+    slices: list[list[int]] = []
+    mi = 0
+    total_len = len(full_pcm)
+
+    for line in lines_text:
+        target_len = max(1, len(norm_chars(line)))
+        if mi >= len(marks):
+            return None
+        start_sec = marks[mi][0]
+        acc_len = 0
+        end_sec = start_sec + marks[mi][1]
+        while mi < len(marks):
+            m_off, m_dur, m_txt = marks[mi]
+            end_sec = m_off + m_dur
+            acc_len += max(1, len(norm_chars(m_txt)))
+            mi += 1
+            if acc_len >= target_len - 1:
+                break
+        # Add generous 60ms cushion so final syllable is never clipped
+        s0 = max(0, int(round((start_sec - 0.04) * SAMPLE_RATE)))
+        s1 = min(total_len, int(round((end_sec + 0.06) * SAMPLE_RATE)))
+        if s1 <= s0:
+            return None
+        slices.append(trim_silence(full_pcm[s0:s1], thresh=200, pad_ms=40))
+
+    if mi < len(marks):
+        # Allow minor mismatch only if all lines got reasonable audio
+        pass
+    return slices if len(slices) == len(lines_text) else None
+
+
 async def synth_line(text: str, speaker: str, out_path: Path):
     voice = FEMALE_VOICE if speaker == "F" else MALE_VOICE
     rate = FEMALE_RATE if speaker == "F" else MALE_RATE
-    clean = text.strip().replace("——", "，").replace("～", "").replace("「", "").replace("」", "")
+    clean = clean_for_tts(text)
     fallback_voice = "zh-CN-YunxiNeural" if speaker != "F" else "zh-TW-HsiaoChenNeural"
 
-    for attempt in range(8):
+    for attempt in range(10):
         try:
-            use_voice = voice if attempt < 4 else fallback_voice
+            use_voice = voice if attempt < 7 else fallback_voice
             comm = edge_tts.Communicate(text=clean, voice=use_voice, rate=rate)
             await comm.save(str(out_path))
             if out_path.exists() and out_path.stat().st_size > 1000:
                 return
         except Exception as e:
             print(f"  [tts retry {attempt+1}] ({speaker}): {type(e).__name__}", flush=True)
-            await asyncio.sleep(min(3.0, 0.7 * (attempt + 1)))
+            await asyncio.sleep(min(2.5, 0.7 * (attempt + 1)))
     raise RuntimeError(f"TTS failed for line: {clean[:30]}")
 
 
 async def render_episode_audio(lines: list[dict], out_mp3: Path, tmp_dir: Path) -> tuple[float, list[dict]]:
     tmp_dir.mkdir(parents=True, exist_ok=True)
+    line_pcms: dict[int, list[int]] = {}
+
+    # Batch by speaker so zh-TW-YunJheNeural needs only 1-2 connections per episode
+    for spk in ("M", "F"):
+        indices = [i for i, l in enumerate(lines) if l["speaker"] == spk]
+        if not indices:
+            continue
+        texts = [clean_for_tts(lines[i]["text"]) for i in indices]
+        batch_size = 12
+        for b_start in range(0, len(indices), batch_size):
+            b_idx = indices[b_start:b_start + batch_size]
+            b_txt = texts[b_start:b_start + batch_size]
+            batch_mp3 = tmp_dir / f"batch_{spk}_{b_start}.mp3"
+            try:
+                marks = await synth_batch(b_txt, spk, batch_mp3)
+                full_pcm = decode_mp3_to_pcm(batch_mp3)
+                sliced = slice_batch_pcm(full_pcm, marks, b_txt)
+                if sliced is not None:
+                    for orig_i, seg_pcm in zip(b_idx, sliced):
+                        line_pcms[orig_i] = seg_pcm
+                    continue
+                print(f"  [tts warn] batch slice mismatch for {spk}, falling back per-line", flush=True)
+            except Exception as e:
+                print(f"  [tts warn] batch failed for {spk} ({e}), falling back per-line", flush=True)
+
+            for orig_i, seg_txt in zip(b_idx, b_txt):
+                seg_path = tmp_dir / f"{orig_i:03d}.mp3"
+                await synth_line(seg_txt, spk, seg_path)
+                line_pcms[orig_i] = trim_silence(decode_mp3_to_pcm(seg_path))
+
     all_pcm: list[int] = []
     timings = []
-
     all_pcm.extend(make_chime("intro"))
-    all_pcm.extend(make_silence(0.18))
+    all_pcm.extend(make_silence(0.15))
     prev_chapter = lines[0]["chapter"]
 
     for idx, line in enumerate(lines):
         if line["chapter"] != prev_chapter:
-            all_pcm.extend(make_silence(0.24))
-            all_pcm.extend(make_chime("chapter"))
             all_pcm.extend(make_silence(0.20))
+            all_pcm.extend(make_chime("chapter"))
+            all_pcm.extend(make_silence(0.16))
             prev_chapter = line["chapter"]
 
-        seg_path = tmp_dir / f"{idx:03d}.mp3"
-        await synth_line(line["text"], line["speaker"], seg_path)
-        pcm = trim_silence(decode_mp3_to_pcm(seg_path))
+        pcm = line_pcms[idx]
         start_sec = len(all_pcm) / SAMPLE_RATE
         all_pcm.extend(pcm)
         end_sec = len(all_pcm) / SAMPLE_RATE
@@ -515,9 +638,10 @@ async def render_episode_audio(lines: list[dict], out_mp3: Path, tmp_dir: Path) 
             "dur": round(end_sec - start_sec, 3),
         })
         if idx < len(lines) - 1 and lines[idx + 1]["chapter"] == line["chapter"]:
-            all_pcm.extend(make_silence(0.20))
+            # Snappy conversational turn gap
+            all_pcm.extend(make_silence(0.14))
 
-    all_pcm.extend(make_silence(0.26))
+    all_pcm.extend(make_silence(0.24))
     all_pcm.extend(make_chime("outro"))
     encode_pcm_to_mp3(all_pcm, out_mp3)
     return round(len(all_pcm) / SAMPLE_RATE, 3), timings

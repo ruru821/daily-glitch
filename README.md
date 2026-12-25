@@ -61,8 +61,9 @@ python3 -m http.server 8080 --directory public
 ## 自訂男女聲道
 
 在 GitHub Repo `Settings → Secrets and variables → Actions → Variables` 新增：
-- `MALE_VOICE`：預設 `zh-CN-YunxiNeural`（可改為 `zh-TW-YunJheNeural`）
-- `FEMALE_VOICE`：預設 `zh-TW-HsiaoChenNeural`（也可改為 `zh-TW-HsiaoYuNeural`）
+- `MALE_VOICE`：預設 `zh-TW-YunJheNeural`（萬年，道地台灣男聲）
+- `FEMALE_VOICE`：預設 `zh-TW-HsiaoChenNeural`（富貴，台灣女聲；也可改為 `zh-TW-HsiaoYuNeural`）
+- `MALE_RATE` / `FEMALE_RATE`：預設 **`+20%`**（1.2 倍自然對談語速）
 
 ## 自動清理舊集數（防止 GitHub 空間爆滿）
 

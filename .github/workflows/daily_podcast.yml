@@ -49,8 +49,10 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
           OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
-          MALE_VOICE: ${{ vars.MALE_VOICE || 'zh-CN-YunxiNeural' }}
+          MALE_VOICE: ${{ vars.MALE_VOICE || 'zh-TW-YunJheNeural' }}
           FEMALE_VOICE: ${{ vars.FEMALE_VOICE || 'zh-TW-HsiaoChenNeural' }}
+          MALE_RATE: ${{ vars.MALE_RATE || '+20%' }}
+          FEMALE_RATE: ${{ vars.FEMALE_RATE || '+20%' }}
           MAX_EPISODES: ${{ vars.MAX_EPISODES || '60' }}
           MAX_EPISODES_MB: ${{ vars.MAX_EPISODES_MB || '300' }}
           SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}

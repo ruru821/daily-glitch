@@ -11,8 +11,8 @@ FEED_XML = PUBLIC_DIR / "feed.xml"
 SHOW = {
     "title": "早安！世界又壞掉了",
     "english_title": "Daily Glitch",
-    "description": "每天早上 10 分鐘內、最多 5 則國際與科技新聞。由阿哲（冷面工程師）與小薇（毒舌國際觀察家）雙人對談，帶點幽默嘲諷陪你醒腦。",
-    "author": "阿哲 × 小薇 (Daily Glitch)",
+    "description": "每天早上 10 分鐘內、最多 5 則國際與科技新聞。由萬年與富貴用最道地的台灣口語閒聊吐槽，像滑脆一樣輕鬆醒腦。",
+    "author": "萬年 × 富貴 (Daily Glitch)",
     "language": "zh-tw",
     "category": "News",
     "subcategory": "Daily News",
@@ -22,8 +22,8 @@ SHOW = {
 
 MAX_STORIES = 5
 MAX_DURATION_SEC = 600
-TARGET_MIN_CHARS = 1700
-TARGET_MAX_CHARS = 2250
+TARGET_MIN_CHARS = 1850
+TARGET_MAX_CHARS = 2500  # At 1.2x natural speed, ~2,200 chars ≈ 6–7.5 min crisp banter
 
 # Automatic storage cleanup / retention limits
 MAX_EPISODES = int(os.getenv("MAX_EPISODES", "60"))         # Keep latest ~2 months
@@ -34,11 +34,11 @@ MIN_KEEP_EPISODES = 3                                       # Always protect new
 SAMPLE_RATE = 24000
 MP3_BITRATE = 32000  # 32 kbps mono 24kHz (~1.5 MB per 6 min episode)
 
-# Default to reliable fast voices; switch MALE_VOICE=zh-TW-YunJheNeural anytime if desired
-MALE_VOICE = os.getenv("MALE_VOICE", "zh-CN-YunxiNeural")
+# Authentic Taiwanese Mandarin voices at natural 1.2x (+20%) conversational speed
+MALE_VOICE = os.getenv("MALE_VOICE", "zh-TW-YunJheNeural")
 FEMALE_VOICE = os.getenv("FEMALE_VOICE", "zh-TW-HsiaoChenNeural")
-MALE_RATE = os.getenv("MALE_RATE", "+4%")
-FEMALE_RATE = os.getenv("FEMALE_RATE", "+6%")
+MALE_RATE = os.getenv("MALE_RATE", "+20%")
+FEMALE_RATE = os.getenv("FEMALE_RATE", "+20%")
 
 # RSS news sources (no API key needed)
 RSS_FEEDS = [

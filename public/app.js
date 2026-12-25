@@ -129,7 +129,7 @@
     if ("mediaSession" in navigator) {
       navigator.mediaSession.metadata = new MediaMetadata({
         title: `${currentEp.number}｜${currentEp.title}`,
-        artist: "阿哲 × 小薇",
+        artist: "萬年 × 富貴",
         album: "早安！世界又壞掉了",
         artwork: [
           { src: "icons/icon-192.png", sizes: "192x192", type: "image/png" },
@@ -222,11 +222,11 @@
       const saved = clips.some((c) => c.epNumber === currentEp.number && c.text === line.text);
       html += `
         <div class="line-card" id="line-${i}" data-line-idx="${i}">
-          <div class="avatar ${isF ? "avatar-f" : "avatar-m"}">${isF ? "薇" : "哲"}</div>
+          <div class="avatar ${isF ? "avatar-f" : "avatar-m"}">${isF ? "富" : "萬"}</div>
           <div class="line-body">
             <div class="line-top">
               <div class="line-top-left">
-                <strong>${isF ? "小薇" : "阿哲"}</strong>
+                <strong>${isF ? "富貴" : "萬年"}</strong>
                 <span class="mono-num" style="color:var(--muted)">${t}</span>
                 ${line.tag ? `<span class="pill">${line.tag}</span>` : ""}
               </div>
@@ -308,7 +308,7 @@
         <div>
           <div class="ep-meta">
             <strong style="color:var(--primary)">${c.epNumber}</strong>
-            <span>${c.speaker === "F" ? "小薇" : "阿哲"}</span>
+            <span>${c.speaker === "F" ? "富貴" : "萬年"}</span>
             <span class="pill">${c.tag}</span>
           </div>
           <blockquote>「${c.text}」</blockquote>
@@ -345,14 +345,14 @@
 
     $("playBtn").textContent = playing ? "⏸ 暫停" : "▶ 播放本集";
     $("miniPlayBtn").textContent = playing ? "⏸" : "▶";
-    $("nowAvatar").textContent = isF ? "薇" : "哲";
+    $("nowAvatar").textContent = isF ? "富" : "萬";
     $("nowAvatar").className = `avatar ${isF ? "avatar-f" : "avatar-m"}`;
-    $("miniAvatar").textContent = isF ? "薇" : "哲";
+    $("miniAvatar").textContent = isF ? "富" : "萬";
     $("miniAvatar").className = `avatar ${isF ? "avatar-f" : "avatar-m"}`;
-    $("nowWho").textContent = `${playing ? "正在播放" : "已暫停"} · ${isF ? "小薇" : "阿哲"}`;
+    $("nowWho").textContent = `${playing ? "正在播放" : "已暫停"} · ${isF ? "富貴" : "萬年"}`;
     $("nowChapter").textContent = st ? (st.id >= 1 && st.id <= 5 ? `新聞 ${st.id}` : st.short) : "";
     $("nowPreview").textContent = line.text;
-    $("miniSub").textContent = `${isF ? "小薇" : "阿哲"}：${line.text}`;
+    $("miniSub").textContent = `${isF ? "富貴" : "萬年"}：${line.text}`;
 
     document.querySelectorAll(".chapter-chip").forEach((b) => {
       b.classList.toggle("active", Number(b.dataset.chId) === line.chapter);
@@ -438,7 +438,7 @@
   });
   $("copyAllClipsBtn").addEventListener("click", () => {
     if (!clips.length) return toast("目前沒有金句");
-    const md = clips.map((c) => `> 「${c.text}」\n> — ${c.speaker === "F" ? "小薇" : "阿哲"}（${c.epNumber}）`).join("\n\n");
+    const md = clips.map((c) => `> 「${c.text}」\n> — ${c.speaker === "F" ? "富貴" : "萬年"}（${c.epNumber}）`).join("\n\n");
     navigator.clipboard?.writeText(md);
     toast("已複製全部金句");
   });
