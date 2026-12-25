@@ -185,11 +185,11 @@ def build_script_prompt(candidates: list[dict], today_str: str, ep_num: str) -> 
 
 【硬性長度規格：務必落在 6～8 分鐘！】
 1. 從下方候選新聞精選最有料的 **{MAX_STORIES} 則**（國際 + 科技/AI 都要涵蓋，例如 2 國際 + 3 科技，或 3 國際 + 2 科技）。
-2. **全集總字數必須落在 {TARGET_MIN_CHARS}～{TARGET_MAX_CHARS} 個中文字**（`zh-TW-YunJheNeural @ +0%` 實測約 5.3～5.8 字/秒，含自然換氣與片頭片尾 3 秒剛好 **6:00～8:00**）。
-3. `speaker` **全部固定為 `"M"`**（單人男聲萬年），整集共約 **13～18 段**：
-   - `chapter: 0`（開場 1 段，約 100～140 字）：跟大家打招呼、簡單帶出今天《加減聽E下》要聊哪 5 則方向。
-   - `chapter: 1`～`5`（每則新聞 **2～3 段**，每則合計約 **380～480 字**）：先講新聞（`tag: "新聞"`）→ 再講見解吐槽（`tag: "吐槽"`）。
-   - `chapter: 6`（收尾 1 段，約 80～120 字）：收尾、上班/下班加油、預告明天見。
+2. **全集總字數必須落在 {TARGET_MIN_CHARS}～{TARGET_MAX_CHARS} 個中文字**（`zh-TW-YunJheNeural @ +0%` 實測約 6.6 字/秒，含自然換氣與片頭片尾 3 秒剛好 **6:15～7:45**）。
+3. `speaker` **全部固定為 `"M"`**（單人男聲萬年），整集共約 **12～18 段**：
+   - `chapter: 0`（開場 1 段，約 110～150 字）：跟大家打招呼、簡單帶出今天《加減聽E下》要聊哪 5 則方向。
+   - `chapter: 1`～`5`（每則新聞 **2～3 段**，每則合計約 **450～550 字**）：先講新聞（`tag: "新聞"`，約 220～270 字）→ 再講見解吐槽（`tag: "吐槽"`，約 220～280 字）。
+   - `chapter: 6`（收尾 1 段，約 90～130 字）：收尾、上班/下班加油、預告明天見。
 4. 嚴格忠於下方新聞事實，不可捏造數字或沒發生的事；保留正確來源媒體與原始連結。
 
 【候選新聞素材】
@@ -406,8 +406,8 @@ def generate_script(candidates: list[dict], today_str: str, ep_num: str, allow_t
         print(f"  [script] initial draft: {n_lines} lines, {chars} chars", flush=True)
 
         # Auto-expand once if draft is too short for the 6–8 min target
-        if chars < 2000 or n_lines < 12:
-            print(f"  [script] draft too short (<2000 chars or <12 lines), running expansion pass...", flush=True)
+        if chars < 2350 or n_lines < 12:
+            print(f"  [script] draft too short (<2350 chars or <12 lines), running expansion pass...", flush=True)
             expand_prompt = f"""你剛寫的這集《加減聽E下》單人腳本只有 {n_lines} 段、{chars} 字，錄出來會不到 6 分鐘。
 請在「完全保留原本 5 則新聞事實、來源、連結」與「speaker 全部固定為 M」的前提下，把每一則新聞的**新聞重點說明（tag: "新聞"）**跟**30～40 歲台灣科技宅的幽默吐槽見解（tag: "吐槽"）**寫得更紮實好笑，補上更多台灣上班族/工程師職場日常比喻，讓整體達到 **{TARGET_MIN_CHARS}～{TARGET_MAX_CHARS} 個中文字、13～18 段**（目標 6:00～8:00）。句子維持自然連貫台灣口語、不要太多句號、不要中國用語。
 
@@ -819,7 +819,7 @@ async def render_episode_audio(lines: list[dict], out_mp3: Path, tmp_dir: Path) 
         if not indices:
             continue
         texts = [clean_for_tts(lines[i]["text"]) for i in indices]
-        for b_num, (b_idx, b_txt) in enumerate(chunk_by_chars(indices, texts, max_chars=1250)):
+        for b_num, (b_idx, b_txt) in enumerate(chunk_by_chars(indices, texts, max_chars=1550)):
             batch_mp3 = tmp_dir / f"batch_{spk}_{b_num}.mp3"
             marks, used_voice = await synth_batch(b_txt, spk, batch_mp3)
             full_pcm = decode_mp3_to_pcm(batch_mp3)

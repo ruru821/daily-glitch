@@ -22,9 +22,9 @@ SHOW = {
 
 MAX_STORIES = 5
 MAX_DURATION_SEC = 600
-TARGET_MIN_CHARS = 2150
-TARGET_MAX_CHARS = 2750  # Solo YunJhe @ +0% + natural pauses + 3s intro/outro ≈ 6:00–8:00
-TARGET_MIN_LINES = 14    # 5 stories × (news + insight) + intro + outro
+TARGET_MIN_CHARS = 2400
+TARGET_MAX_CHARS = 3000  # Measured YunJhe @ +0% (6.68 chars/s) + DSP + 3s intro/outro ≈ 6:15–7:45
+TARGET_MIN_LINES = 12    # 5 stories × (news + insight) + intro + outro
 
 # Automatic storage cleanup / retention limits
 MAX_EPISODES = int(os.getenv("MAX_EPISODES", "60"))         # Keep latest ~2 months
