@@ -864,18 +864,19 @@ async def synth_line(text: str, speaker: str, out_path: Path, forced_voice: str 
     voice = forced_voice or (FEMALE_VOICE if speaker == "F" else MALE_VOICE)
     rate = FEMALE_RATE if speaker == "F" else MALE_RATE
     clean = clean_for_tts(text)
+    allow_fallback = os.getenv("ALLOW_VOICE_FALLBACK", "false").lower() == "true"
     fallback_voice = "zh-CN-YunxiNeural" if speaker != "F" else FEMALE_VOICE
 
-    for attempt in range(8):
-        use_voice = voice if attempt < 6 else fallback_voice
+    for attempt in range(12):
+        use_voice = voice if (not allow_fallback or attempt < 10) else fallback_voice
         try:
             audio, _ = await _collect_stream(clean, use_voice, rate, first_timeout=25.0, idle_timeout=25.0, total_timeout=150.0)
             if len(audio) > 1000:
                 out_path.write_bytes(bytes(audio))
                 return use_voice
         except Exception as e:
-            print(f"  [tts retry {attempt+1}/8] ({speaker}/{use_voice}): {type(e).__name__}", flush=True)
-            await asyncio.sleep(min(1.0, 0.4 + 0.1 * attempt))
+            print(f"  [tts retry {attempt+1}/12] ({speaker}/{use_voice}): {type(e).__name__}", flush=True)
+            await asyncio.sleep(min(0.8, 0.4 + 0.1 * attempt))
     raise RuntimeError(f"TTS failed for line: {clean[:30]}")
 
 
