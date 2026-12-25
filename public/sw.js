@@ -1,9 +1,9 @@
-const CACHE_NAME = "daily-glitch-shell-v1";
+const CACHE_NAME = "daily-glitch-shell-v2";
 const SHELL_FILES = [
   "./",
   "./index.html",
-  "./styles.css",
-  "./app.js",
+  "./styles.css?v=2",
+  "./app.js?v=2",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
