@@ -663,32 +663,36 @@ def norm_chars(text: str) -> str:
     return re.sub(r"[\s，。！？、；：,.!?;:\"'「」『』（）()—\-]+", "", text).lower()
 
 
+async def _collect_stream(text: str, voice: str, rate: str) -> tuple[bytearray, list[tuple[float, float, str]]]:
+    comm = edge_tts.Communicate(text=text, voice=voice, rate=rate)
+    audio = bytearray()
+    marks: list[tuple[float, float, str]] = []
+    async for chunk in comm.stream():
+        if chunk["type"] == "audio":
+            audio.extend(chunk["data"])
+        elif chunk["type"] == "SentenceBoundary":
+            marks.append((chunk["offset"] / 1e7, chunk["duration"] / 1e7, chunk.get("text", "")))
+    return audio, marks
+
+
 async def synth_batch(lines_text: list[str], speaker: str, out_mp3: Path) -> list[tuple[float, float, str]]:
-    """Synthesize multiple lines of the same speaker in one edge-tts stream and capture SentenceBoundary marks."""
+    """Synthesize a compact batch (~750 chars) in one edge-tts stream with timeout & retry."""
     voice = FEMALE_VOICE if speaker == "F" else MALE_VOICE
     rate = FEMALE_RATE if speaker == "F" else MALE_RATE
     joined = "\n\n".join(lines_text)
 
-    # Give authentic Taiwanese male voice extra retries before falling back
-    max_attempts = 10
+    max_attempts = 8
     for attempt in range(max_attempts):
         try:
-            use_voice = voice if attempt < 8 else ("zh-CN-YunxiNeural" if speaker != "F" else FEMALE_VOICE)
-            comm = edge_tts.Communicate(text=joined, voice=use_voice, rate=rate)
-            audio = bytearray()
-            marks: list[tuple[float, float, str]] = []
-            async for chunk in comm.stream():
-                if chunk["type"] == "audio":
-                    audio.extend(chunk["data"])
-                elif chunk["type"] == "SentenceBoundary":
-                    marks.append((chunk["offset"] / 1e7, chunk["duration"] / 1e7, chunk.get("text", "")))
+            use_voice = voice if attempt < 6 else ("zh-CN-YunxiNeural" if speaker != "F" else FEMALE_VOICE)
+            audio, marks = await asyncio.wait_for(_collect_stream(joined, use_voice, rate), timeout=70)
             if len(audio) > 1500 and marks:
                 out_mp3.write_bytes(bytes(audio))
-                print(f"  [tts batch ok] ({speaker} / {use_voice} @ {rate}): {len(lines_text)} lines, {len(marks)} marks, {len(audio)//1024}KB", flush=True)
+                print(f"  [tts batch ok] ({speaker} / {use_voice} @ {rate}): {len(lines_text)} lines ({len(joined)} chars), {len(marks)} marks, {len(audio)//1024}KB", flush=True)
                 return marks
         except Exception as e:
             print(f"  [tts batch retry {attempt+1}/{max_attempts}] ({speaker}): {type(e).__name__}", flush=True)
-            await asyncio.sleep(min(2.5, 0.7 * (attempt + 1)))
+            await asyncio.sleep(min(2.0, 0.6 * (attempt + 1)))
     raise RuntimeError(f"Batched TTS failed for speaker {speaker}")
 
 
@@ -730,34 +734,48 @@ async def synth_line(text: str, speaker: str, out_path: Path):
     clean = clean_for_tts(text)
     fallback_voice = "zh-CN-YunxiNeural" if speaker != "F" else FEMALE_VOICE
 
-    for attempt in range(10):
+    for attempt in range(8):
         try:
-            use_voice = voice if attempt < 7 else fallback_voice
+            use_voice = voice if attempt < 5 else fallback_voice
             comm = edge_tts.Communicate(text=clean, voice=use_voice, rate=rate)
-            await comm.save(str(out_path))
+            await asyncio.wait_for(comm.save(str(out_path)), timeout=40)
             if out_path.exists() and out_path.stat().st_size > 1000:
                 return
         except Exception as e:
             print(f"  [tts retry {attempt+1}] ({speaker}): {type(e).__name__}", flush=True)
-            await asyncio.sleep(min(2.5, 0.7 * (attempt + 1)))
+            await asyncio.sleep(min(2.0, 0.6 * (attempt + 1)))
     raise RuntimeError(f"TTS failed for line: {clean[:30]}")
+
+
+def chunk_by_chars(indices: list[int], texts: list[str], max_chars: int = 750) -> list[tuple[list[int], list[str]]]:
+    batches: list[tuple[list[int], list[str]]] = []
+    cur_i: list[int] = []
+    cur_t: list[str] = []
+    cur_len = 0
+    for idx, txt in zip(indices, texts):
+        if cur_t and cur_len + len(txt) > max_chars:
+            batches.append((cur_i, cur_t))
+            cur_i, cur_t, cur_len = [], [], 0
+        cur_i.append(idx)
+        cur_t.append(txt)
+        cur_len += len(txt)
+    if cur_t:
+        batches.append((cur_i, cur_t))
+    return batches
 
 
 async def render_episode_audio(lines: list[dict], out_mp3: Path, tmp_dir: Path) -> tuple[float, list[dict]]:
     tmp_dir.mkdir(parents=True, exist_ok=True)
     line_pcms: dict[int, list[int]] = {}
 
-    # Batch by speaker so zh-TW-YunJheNeural needs only 1-2 connections per episode
+    # Batch by speaker and character budget (<=750 chars) for fast reliable streaming
     for spk in ("M", "F"):
         indices = [i for i, l in enumerate(lines) if l["speaker"] == spk]
         if not indices:
             continue
         texts = [clean_for_tts(lines[i]["text"]) for i in indices]
-        batch_size = 12
-        for b_start in range(0, len(indices), batch_size):
-            b_idx = indices[b_start:b_start + batch_size]
-            b_txt = texts[b_start:b_start + batch_size]
-            batch_mp3 = tmp_dir / f"batch_{spk}_{b_start}.mp3"
+        for b_num, (b_idx, b_txt) in enumerate(chunk_by_chars(indices, texts, max_chars=750)):
+            batch_mp3 = tmp_dir / f"batch_{spk}_{b_num}.mp3"
             try:
                 marks = await synth_batch(b_txt, spk, batch_mp3)
                 full_pcm = decode_mp3_to_pcm(batch_mp3)
