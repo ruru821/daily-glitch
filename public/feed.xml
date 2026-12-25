@@ -6,14 +6,14 @@
     <title>加減聽E下</title>
     <link>https://ruru821.github.io/daily-glitch</link>
     <atom:link href="https://ruru821.github.io/daily-glitch/feed.xml" rel="self" type="application/rss+xml" />
-    <description>每天 10 分鐘內、最多 5 則國際與科技新聞。萬年 × 富貴用大人系毒舌、微政治不正確的台式幹話吐槽全球荒謬日常。</description>
+    <description>每天 6–8 分鐘、最多 5 則國際與科技新聞。由 30–40 歲台灣科技宅「萬年」先幫你把新聞講清楚，再用上班族幽默視角嘴兩句。</description>
     <language>zh-tw</language>
-    <itunes:author>萬年 × 富貴</itunes:author>
-    <itunes:summary>每天 10 分鐘內、最多 5 則國際與科技新聞。萬年 × 富貴用大人系毒舌、微政治不正確的台式幹話吐槽全球荒謬日常。</itunes:summary>
+    <itunes:author>萬年</itunes:author>
+    <itunes:summary>每天 6–8 分鐘、最多 5 則國際與科技新聞。由 30–40 歲台灣科技宅「萬年」先幫你把新聞講清楚，再用上班族幽默視角嘴兩句。</itunes:summary>
     <itunes:explicit>false</itunes:explicit>
     <itunes:type>episodic</itunes:type>
     <itunes:owner>
-      <itunes:name>萬年 × 富貴</itunes:name>
+      <itunes:name>萬年</itunes:name>
       <itunes:email>dailyglitch@example.com</itunes:email>
     </itunes:owner>
     <itunes:image href="https://ruru821.github.io/daily-glitch/icons/cover.png" />

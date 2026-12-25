@@ -167,23 +167,29 @@ def build_script_prompt(candidates: list[dict], today_str: str, ep_num: str) -> 
         )
     news_text = "\n".join(bullet_lines)
 
-    return f"""請擔任台灣晨間新聞 Podcast《加減聽E下》的雙人編劇，撰寫 {today_str} 的 {ep_num}。
+    return f"""請擔任台灣每日新聞 Podcast《加減聽E下》的單人編劇，撰寫 {today_str} 的 {ep_num}。
 
-【兩位主持人與化學反應（抓台灣《百靈果 News》那種大人系、喝酒聊天、嘴賤又超好笑的默契）】
-- M（萬年，男）：直男幹話王、科技業社畜、講話冷面又欠揍，擅長用感情史、渣男比喻、職場黑話跟成年人懂的梗把嚴肅新聞講到超荒謬。
-- F（富貴，女）：毒舌派、重度滑脆（Threads）成癮、膽大嘴快、笑點低又愛開車補刀，最愛當場拆穿政客裝聖人、科技老闆畫大餅與大企業公關廢話。
+【主持人人設：萬年（M，男，單人播報）】
+- 30～40 歲台灣科技宅／上班族男性，講話調調請參考 **Threads（脆）上 30～40 歲台灣工作男性**的真實口氣：
+  - 被職場、專案、房貸、信用卡帳單、主管畫大餅跟腰痠背痛訓練過，冷靜帶點厭世，但講到荒謬的地方會冷不防丟出一句超精準、好笑又不做作的吐槽。
+  - 懂一點科技與國際局勢，但不是在背百科全書或裝專家，而是像午休買完便當、或下班喝杯啤酒跟同事聊「欸你今天看到那個了沒」。
+- 常用自然台灣口語：「老實說」「講白的」「坦白講」「欸不是」「我看到這則真的笑出來」「你各位上班族應該很有感」「這根本我們公司日常」「講完新聞我來嘴一下」「個人淺見啦」「重點是……」「真的沒在開玩笑」「好啦講認真的」。
+- 句子要**自然連貫、像真人在麥克風前順順聊天**，不要把每句都切得太碎、也不要堆滿句號（減少 AI 朗讀頓感）；可以自然用逗號跟口語連接詞（啊結果咧、所以我就想、換個角度看）。
+- 嚴禁中國用語（視頻、軟件、網絡、信息、立馬、小夥伴、絕絕子、破防、吃瓜、內捲、寶子、給力、顏值），不要寫「哈哈哈哈」「呵呵」「嗯哼」等書面笑聲，不要翻譯腔。
+- 幽默吐槽針對事件荒謬處、大企業話術與人性矛盾，嚴禁仇恨言論、歧視字眼、造謠或惡意人身攻擊。
 
-【語氣關鍵：真實台灣人聊天感＋大人系微 18 禁／政治不正確吐槽】
-- 風格要像兩個熟透的台灣大人在錄音室邊喝威士忌邊靠北世界，敢講大實話、愛反諷政治正確的虛偽包裝、偶爾帶點輕度大人系／曖昧雙關／兩性感情渣事（例如前任、砲友、畫大餅、養魚、冷暴力、已讀不回、職場被情緒勒索、喝掛宿醉、刷卡破產）。
-- 大量使用自然台灣口語節奏：「欸不是」「真的假的啦」「笑死」「我認真說」「超扯」「傻眼」「蛤？」「阿不就」「先不要」「拜託一下」「聽你在唬爛」「沒在開玩笑」「好啦講認真的」「嘴上說不要身體很誠實」「這根本渣男語錄」「懂的都懂」「大型翻車現場」「原地社死」。
-- 句子要**自然連貫、不要刻意碎成太多句號**（句號太多會讓 AI 配音出現機械頓感！），用自然的逗號跟口語連接詞（像是「啊結果咧」「重點是」「你想想看」）讓語氣流暢；每輪約 30～65 字。
-- 絕對邊界（保持幽默不翻車）：可以嗆政客、財團、科技巨頭的虛偽與荒謬，但**嚴禁仇恨言論、種族／性別／身障歧視字眼、露骨色情描述、造謠或惡意人身攻擊**。
-- 嚴禁中國用語（視頻、軟件、網絡、信息、立馬、小夥伴、絕絕子、破防、吃瓜、內捲、寶子、給力、顏值），也不要寫「哈哈哈哈」「呵呵」「嗯哼」等書面笑聲，不要有翻譯腔。
+【每則新聞的固定結構（超重要！）】
+每一則新聞都必須分成**清楚的前後兩段（或兩到三段）**：
+1. **先講述新聞本身（`tag: "新聞"`）**：用清楚、好懂的台灣口語把發生什麼事、關鍵背景、數字與影響講明白，先讓聽眾聽懂事件。
+2. **再給幽默見解／吐槽（`tag: "吐槽"` 或 `"見解"`）**：用 30～40 歲台灣科技宅／上班族的視角，結合職場日常、感情／生活比喻、科技業苦水，給一段有梗又戳中痛點的點評。
 
 【硬性長度規格：務必落在 6～8 分鐘！】
-1. 從下方候選新聞精選「最有爆點、最適合嘴」的 **{MAX_STORIES} 則**（盡量 2 國際 + 3 科技/AI，或 3 國際 + 2 科技/AI）。
-2. **全集對話總字數必須達到 {TARGET_MIN_CHARS}～{TARGET_MAX_CHARS} 個中文字**（正常語速下約 **6:00～8:00**，絕不能只寫 1,200 字就草草收尾！）。
-3. **整集共 {TARGET_MIN_LINES}～50 句來回對談**：開場 4 句 → 每則新聞聊 **7～9 句**（包含事件背景＋吐槽＋生活比喻＋彼此互相嘴）→ 收尾 3～4 句。
+1. 從下方候選新聞精選最有料的 **{MAX_STORIES} 則**（國際 + 科技/AI 都要涵蓋，例如 2 國際 + 3 科技，或 3 國際 + 2 科技）。
+2. **全集總字數必須落在 {TARGET_MIN_CHARS}～{TARGET_MAX_CHARS} 個中文字**（`zh-TW-YunJheNeural @ +0%` 實測約 5.3～5.8 字/秒，含自然換氣與片頭片尾 3 秒剛好 **6:00～8:00**）。
+3. `speaker` **全部固定為 `"M"`**（單人男聲萬年），整集共約 **13～18 段**：
+   - `chapter: 0`（開場 1 段，約 100～140 字）：跟大家打招呼、簡單帶出今天《加減聽E下》要聊哪 5 則方向。
+   - `chapter: 1`～`5`（每則新聞 **2～3 段**，每則合計約 **380～480 字**）：先講新聞（`tag: "新聞"`）→ 再講見解吐槽（`tag: "吐槽"`）。
+   - `chapter: 6`（收尾 1 段，約 80～120 字）：收尾、上班/下班加油、預告明天見。
 4. 嚴格忠於下方新聞事實，不可捏造數字或沒發生的事；保留正確來源媒體與原始連結。
 
 【候選新聞素材】
@@ -191,17 +197,18 @@ def build_script_prompt(candidates: list[dict], today_str: str, ep_num: str) -> 
 
 【輸出格式：僅輸出純 JSON，不要加任何 markdown 說明文字】
 {{
-  "title": "像百靈果或脆上會爆紅的毒舌短標題（18字內）",
-  "subtitle": "一句大人系口語總結本集重點（55字內）",
+  "title": "像脆上 30-40 歲上班族會轉發的幽默短標題（18字內）",
+  "subtitle": "一句話總結今天 5 則重點（55字內）",
   "categories": ["intl", "ai"],
   "stories": [
-    {{ "id": 0, "key": "intro", "category": "開場", "short": "開場", "title": "開場：{today_str} 早安幹話時間", "summary": "...", "source": "加減聽E下", "sourceDate": "{today_str}", "url": "" }},
-    {{ "id": 1, "key": "s1", "category": "國際或科技或AI或財經", "short": "4至6字短標", "title": "繁中新聞標題", "summary": "一句毒舌摘要", "source": "原始媒體名稱", "sourceDate": "{today_str}", "url": "原始新聞連結" }},
-    {{ "id": 6, "key": "outro", "category": "收尾", "short": "收尾", "title": "收尾", "summary": "...", "source": "萬年 × 富貴", "sourceDate": "{today_str}", "url": "" }}
+    {{ "id": 0, "key": "intro", "category": "開場", "short": "開場", "title": "開場：{today_str} 加減聽E下", "summary": "...", "source": "加減聽E下", "sourceDate": "{today_str}", "url": "" }},
+    {{ "id": 1, "key": "s1", "category": "國際或科技或AI或財經", "short": "4至6字短標", "title": "繁中新聞標題", "summary": "一句幽默摘要", "source": "原始媒體名稱", "sourceDate": "{today_str}", "url": "原始新聞連結" }},
+    {{ "id": 6, "key": "outro", "category": "收尾", "short": "收尾", "title": "收尾", "summary": "...", "source": "萬年", "sourceDate": "{today_str}", "url": "" }}
   ],
   "lines": [
     {{ "chapter": 0, "speaker": "M", "tag": "開場", "text": "..." }},
-    {{ "chapter": 0, "speaker": "F", "tag": "吐槽", "text": "..." }}
+    {{ "chapter": 1, "speaker": "M", "tag": "新聞", "text": "..." }},
+    {{ "chapter": 1, "speaker": "M", "tag": "吐槽", "text": "..." }}
   ]
 }}
 """
@@ -352,8 +359,7 @@ def fallback_template_script(candidates: list[dict], today_str: str) -> dict:
         }
     ]
     lines = [
-        {"chapter": 0, "speaker": "M", "tag": "開場", "text": f"早安各位，今天是 {today_str}，歡迎收聽《加減聽E下》，我是萬年。"},
-        {"chapter": 0, "speaker": "F", "tag": "開場", "text": "我是富貴！直接帶大家掃描今天最新抓到的國際跟科技新聞。"},
+        {"chapter": 0, "speaker": "M", "tag": "開場", "text": f"各位好，今天是 {today_str}，歡迎收聽《加減聽E下》，我是萬年。直接幫大家整理今天五則國際跟科技新聞，順便講點上班族的真心話。"},
     ]
     for i, item in enumerate(picked, 1):
         stories.append({
@@ -362,16 +368,13 @@ def fallback_template_script(candidates: list[dict], today_str: str) -> dict:
             "summary": item["summary"][:120], "source": item["source"],
             "sourceDate": today_str, "url": item["link"],
         })
-        speaker_a = "F" if i % 2 == 1 else "M"
-        speaker_b = "M" if speaker_a == "F" else "F"
-        lines.append({"chapter": i, "speaker": speaker_a, "tag": "新聞", "text": f"第 {i} 則來自 {item['source']}：{item['title']}。"})
-        lines.append({"chapter": i, "speaker": speaker_b, "tag": "摘要", "text": item["summary"][:120] or "詳細內容可以點右側新聞連結看。"})
+        lines.append({"chapter": i, "speaker": "M", "tag": "新聞", "text": f"第 {i} 則來自 {item['source']}：{item['title']}。{item['summary'][:120]}"})
+        lines.append({"chapter": i, "speaker": "M", "tag": "吐槽", "text": "講完新聞我來簡單嘴一下，目前是模板測試模式，接上 GEMINI_API_KEY 後每天就會自動生出滿滿科技宅幹話。"})
     stories.append({
         "id": 6, "key": "outro", "category": "收尾", "short": "收尾",
-        "title": "收尾", "summary": "明天早上見！", "source": "萬年 × 富貴", "sourceDate": today_str, "url": "",
+        "title": "收尾", "summary": "明天早上見！", "source": "萬年", "sourceDate": today_str, "url": "",
     })
-    lines.append({"chapter": 6, "speaker": "M", "tag": "收尾", "text": "以上就是今天的快速盤點，設定 GEMINI_API_KEY 後就能自動升級成毒舌雙人吐槽腳本！"})
-    lines.append({"chapter": 6, "speaker": "F", "tag": "收尾", "text": "明天早上見，掰掰！"})
+    lines.append({"chapter": 6, "speaker": "M", "tag": "收尾", "text": "好啦，今天的快速盤點先到這邊，我是萬年，各位上班加油，明天見！"})
     return {
         "title": f"{today_str} 國際與科技晨間快報",
         "subtitle": f"自動從 RSS 精選 {len(picked)} 則焦點新聞（模板測試模式）。",
@@ -403,10 +406,10 @@ def generate_script(candidates: list[dict], today_str: str, ep_num: str, allow_t
         print(f"  [script] initial draft: {n_lines} lines, {chars} chars", flush=True)
 
         # Auto-expand once if draft is too short for the 6–8 min target
-        if chars < 1950 or n_lines < 32:
-            print(f"  [script] draft too short (<1950 chars or <32 lines), running expansion pass...", flush=True)
-            expand_prompt = f"""你剛寫的這集《加減聽E下》草稿只有 {n_lines} 句、{chars} 字，錄出來會太短（不到 6 分鐘）。
-請在「完全保留原本 5 則新聞事實、來源、連結」的前提下，把每則新聞的雙人鬥嘴拉長擴寫，**加多萬年（M）和富貴（F）之間百靈果式的大人系吐槽、生活幹話比喻、互相插嘴補刀**，讓整體對話達到 **{TARGET_MIN_CHARS}～{TARGET_MAX_CHARS} 個中文字、38～48 句來回對話**（目標 6:00～8:00），句子維持自然連貫台灣口語、不要太多句號、不要中國用語。
+        if chars < 2000 or n_lines < 12:
+            print(f"  [script] draft too short (<2000 chars or <12 lines), running expansion pass...", flush=True)
+            expand_prompt = f"""你剛寫的這集《加減聽E下》單人腳本只有 {n_lines} 段、{chars} 字，錄出來會不到 6 分鐘。
+請在「完全保留原本 5 則新聞事實、來源、連結」與「speaker 全部固定為 M」的前提下，把每一則新聞的**新聞重點說明（tag: "新聞"）**跟**30～40 歲台灣科技宅的幽默吐槽見解（tag: "吐槽"）**寫得更紮實好笑，補上更多台灣上班族/工程師職場日常比喻，讓整體達到 **{TARGET_MIN_CHARS}～{TARGET_MAX_CHARS} 個中文字、13～18 段**（目標 6:00～8:00）。句子維持自然連貫台灣口語、不要太多句號、不要中國用語。
 
 只輸出擴寫後的完整純 JSON（相同結構，不要加 markdown 說明）：
 {json.dumps(script, ensure_ascii=False)}
@@ -513,16 +516,101 @@ def make_silence(seconds: float) -> list[int]:
 
 
 def make_chime(kind: str = "chapter") -> list[int]:
+    """Synthesize warm 3.0s intro/outro podcast jingles and crisp 0.55s chapter ding."""
     if kind == "intro":
-        notes = [(523.25, 0.00, 0.45, 0.16), (659.25, 0.09, 0.45, 0.14), (783.99, 0.18, 0.50, 0.14), (1046.50, 0.27, 0.65, 0.12)]
-        total_sec = 1.05
-    elif kind == "outro":
-        notes = [(783.99, 0.00, 0.45, 0.12), (659.25, 0.12, 0.45, 0.12), (523.25, 0.24, 0.75, 0.14)]
-        total_sec = 1.10
-    else:
-        notes = [(659.25, 0.00, 0.22, 0.10), (880.00, 0.08, 0.34, 0.10)]
-        total_sec = 0.52
+        # 3.0s upbeat morning tech-radio lo-fi groove (Cmaj9 -> Am9 -> bright sparkle resolve)
+        total_sec = 3.0
+        n_total = int(round(total_sec * SAMPLE_RATE))
+        t_all = np.arange(n_total, dtype=np.float32) / SAMPLE_RATE
+        buf = np.zeros(n_total, dtype=np.float32)
 
+        def add_tone(freq: float, start_s: float, dur_s: float, amp: float, attack: float = 0.015, decay: float = 3.8, harmonic: float = 0.25):
+            i0 = int(round(start_s * SAMPLE_RATE))
+            ln = min(int(round(dur_s * SAMPLE_RATE)), n_total - i0)
+            if ln <= 0:
+                return
+            t = np.arange(ln, dtype=np.float32) / SAMPLE_RATE
+            env = np.exp(-t * decay) * np.minimum(1.0, t / max(0.001, attack))
+            wave = np.sin(2 * np.pi * freq * t) + harmonic * np.sin(2 * np.pi * freq * 2 * t)
+            buf[i0:i0 + ln] += wave * env * amp
+
+        # Warm electric-piano chord pads (C3-G3-B3-D4-E4, then bright G/A uplift)
+        for f, s, d, a in [
+            (130.81, 0.00, 1.45, 0.14), (261.63, 0.00, 1.40, 0.09), (329.63, 0.03, 1.35, 0.08),
+            (392.00, 0.06, 1.30, 0.08), (493.88, 0.09, 1.25, 0.07),
+            (146.83, 1.25, 1.65, 0.14), (293.66, 1.25, 1.60, 0.09), (392.00, 1.28, 1.55, 0.08),
+            (493.88, 1.31, 1.55, 0.08), (587.33, 1.34, 1.60, 0.08),
+        ]:
+            add_tone(f, s, d, a, attack=0.04, decay=1.8, harmonic=0.18)
+
+        # Catchy plucked tech-radio arpeggio melody (C5-E5-G5-B5 -> A5-G5-E5-G5)
+        for f, s in [
+            (523.25, 0.05), (659.25, 0.25), (783.99, 0.45), (987.77, 0.65),
+            (880.00, 0.90), (783.99, 1.15),
+            (587.33, 1.35), (783.99, 1.55), (987.77, 1.75), (1046.50, 1.98),
+        ]:
+            add_tone(f, s, 0.65, 0.11, attack=0.01, decay=4.8, harmonic=0.30)
+
+        # Soft punchy rhythm ticks (kick-like low thump on beats)
+        for beat in (0.00, 0.65, 1.25, 1.95):
+            i0 = int(round(beat * SAMPLE_RATE))
+            ln = min(int(0.14 * SAMPLE_RATE), n_total - i0)
+            t = np.arange(ln, dtype=np.float32) / SAMPLE_RATE
+            freq_sweep = 110.0 * np.exp(-t * 18.0) + 46.0
+            phase = 2 * np.pi * np.cumsum(freq_sweep) / SAMPLE_RATE
+            buf[i0:i0 + ln] += np.sin(phase) * np.exp(-t * 20.0) * 0.16
+
+        # Smooth fade-out tail (last 0.45s) into 萬年's voice
+        fade_n = int(0.45 * SAMPLE_RATE)
+        buf[-fade_n:] *= np.linspace(1.0, 0.0, fade_n, dtype=np.float32)
+        peak = float(np.max(np.abs(buf))) or 1.0
+        if peak > 0.85:
+            buf *= 0.85 / peak
+        return np.clip(buf * 32767.0, -32767, 32767).astype(np.int16).tolist()
+
+    if kind == "outro":
+        # 3.0s cozy resolving sign-off cadence (Fmaj7 -> G6 -> Cmaj9 warm fade-out)
+        total_sec = 3.0
+        n_total = int(round(total_sec * SAMPLE_RATE))
+        buf = np.zeros(n_total, dtype=np.float32)
+
+        def add_tone(freq: float, start_s: float, dur_s: float, amp: float, attack: float = 0.025, decay: float = 2.2, harmonic: float = 0.20):
+            i0 = int(round(start_s * SAMPLE_RATE))
+            ln = min(int(round(dur_s * SAMPLE_RATE)), n_total - i0)
+            if ln <= 0:
+                return
+            t = np.arange(ln, dtype=np.float32) / SAMPLE_RATE
+            env = np.exp(-t * decay) * np.minimum(1.0, t / max(0.001, attack))
+            wave = np.sin(2 * np.pi * freq * t) + harmonic * np.sin(2 * np.pi * freq * 2 * t)
+            buf[i0:i0 + ln] += wave * env * amp
+
+        # Descending electric-piano chords
+        chords = [
+            (0.00, 1.05, [174.61, 261.63, 329.63, 440.00], 0.095),  # Fmaj7
+            (0.75, 1.05, [196.00, 293.66, 329.63, 493.88], 0.095),  # G6
+            (1.45, 1.55, [130.81, 261.63, 329.63, 392.00, 587.33], 0.11),  # Cmaj9 resolve
+        ]
+        for start_s, dur_s, freqs, amp in chords:
+            for k, f in enumerate(freqs):
+                add_tone(f, start_s + k * 0.03, dur_s, amp, attack=0.03, decay=1.8 if start_s > 1.0 else 2.6, harmonic=0.22)
+
+        # Gentle descending sign-off bell line (G5 -> E5 -> D5 -> C5)
+        for f, s, d in [(783.99, 0.10, 0.55), (659.25, 0.80, 0.55), (587.33, 1.25, 0.55), (523.25, 1.60, 1.35)]:
+            add_tone(f, s, d, 0.10, attack=0.015, decay=3.0, harmonic=0.18)
+
+        # Smooth fade-in (50ms) and lush fade-out tail (0.75s)
+        fi = int(0.05 * SAMPLE_RATE)
+        fo = int(0.75 * SAMPLE_RATE)
+        buf[:fi] *= np.linspace(0.0, 1.0, fi, dtype=np.float32)
+        buf[-fo:] *= np.linspace(1.0, 0.0, fo, dtype=np.float32)
+        peak = float(np.max(np.abs(buf))) or 1.0
+        if peak > 0.82:
+            buf *= 0.82 / peak
+        return np.clip(buf * 32767.0, -32767, 32767).astype(np.int16).tolist()
+
+    # Crisp 0.55s chapter transition ding between news items
+    notes = [(659.25, 0.00, 0.22, 0.10), (880.00, 0.09, 0.36, 0.10)]
+    total_sec = 0.55
     n_total = int(round(total_sec * SAMPLE_RATE))
     buf = [0.0] * n_total
     for freq, start_s, dur_s, amp in notes:
@@ -849,7 +937,7 @@ async def main_async(args):
     lines = [
         {
             "chapter": int(l.get("chapter", 0)),
-            "speaker": "F" if l.get("speaker") == "F" else "M",
+            "speaker": "M",  # Solo male tech-guy host 萬年
             "tag": str(l.get("tag", "")),
             "text": str(l.get("text", "")).strip(),
         }

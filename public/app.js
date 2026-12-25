@@ -129,7 +129,7 @@
     if ("mediaSession" in navigator) {
       navigator.mediaSession.metadata = new MediaMetadata({
         title: `${currentEp.number}｜${currentEp.title}`,
-        artist: "萬年 × 富貴",
+        artist: "萬年",
         album: "加減聽E下",
         artwork: [
           { src: "icons/icon-192.png", sizes: "192x192", type: "image/png" },

@@ -10,8 +10,8 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="alternate" type="application/rss+xml" title="加減聽E下 Podcast RSS" href="feed.xml" />
-  <link rel="stylesheet" href="styles.css?v=5" />
-  <title>加減聽E下 — 每日 10 分鐘國際×科技雙人 Podcast</title>
+  <link rel="stylesheet" href="styles.css?v=6" />
+  <title>加減聽E下 — 每日 6–8 分鐘國際×科技 Podcast</title>
 </head>
 <body>
   <header class="site-header">
@@ -20,7 +20,7 @@
         <div class="brand-mark"><img src="icons/icon-192.png" alt="加減聽E下" /></div>
         <div>
           <h1 class="brand-title">加減聽E下</h1>
-          <p class="brand-sub">每天 5 則內 · ≤ 10 分鐘 · 萬年 × 富貴</p>
+          <p class="brand-sub">每天 5 則 · 6–8 分鐘 · 萬年</p>
         </div>
       </div>
       <div class="header-actions">
@@ -67,7 +67,7 @@
                 <span id="nowWho">準備播放</span>
                 <span id="nowChapter" class="mono-num" style="color:var(--muted)">開場</span>
               </div>
-              <div id="nowPreview" class="now-line-preview">按下播放收聽今天的雙人毒舌新聞</div>
+              <div id="nowPreview" class="now-line-preview">按下播放收聽萬年報今天五則新聞與吐槽</div>
             </div>
           </div>
 
@@ -77,7 +77,7 @@
           </div>
           <div class="time-row mono-num">
             <span id="curTime">00:00</span>
-            <span id="audioStatus">真實台灣雙聲道 MP3</span>
+            <span id="audioStatus">台灣男聲 MP3 · 含 3 秒片頭片尾</span>
             <span id="totTime">00:00</span>
           </div>
 
@@ -114,8 +114,8 @@
         <div>
           <div class="section-head">
             <div>
-              <h2>雙人對談逐字稿</h2>
-              <p>點擊任一句跳轉播放，右側書籤可收藏毒舌金句</p>
+              <h2>節目逐字稿（新聞 → 吐槽見解）</h2>
+              <p>點擊任一段跳轉播放，右側按鈕可收藏吐槽金句</p>
             </div>
             <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer;">
               <input id="autoScrollChk" type="checkbox" checked /> 自動跟隨
@@ -183,8 +183,8 @@
           <ol style="font-size:13px;color:var(--muted);padding-left:18px;margin:0;display:flex;flex-direction:column;gap:8px;">
             <li><strong>07:00（台灣時間）</strong> GitHub Actions 排程自動啟動。</li>
             <li>抓取 BBC World、The Guardian、DW、TechCrunch、The Verge、Ars Technica 與 iThome RSS。</li>
-            <li>呼叫 Gemini API 挑出最多 5 則新聞並寫成幽默嘲諷雙人對話腳本。</li>
-            <li>透過 <code>edge-tts</code> + <code>PyAV</code> 合成真實男女 MP3 與音效。</li>
+            <li>呼叫 Gemini API 挑出最多 5 則新聞並寫成科技宅先報新聞再吐槽的單人腳本。</li>
+            <li>透過 <code>edge-tts</code> + <code>PyAV</code> 合成萬年男聲 MP3 與 3 秒片頭／片尾曲。</li>
             <li>自動更新網站 <code>index.json</code>、<code>feed.xml</code> 並部署到 GitHub Pages。</li>
           </ol>
         </div>
@@ -210,6 +210,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

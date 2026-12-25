@@ -11,8 +11,8 @@ FEED_XML = PUBLIC_DIR / "feed.xml"
 SHOW = {
     "title": "加減聽E下",
     "english_title": "加減聽E下",
-    "description": "每天 10 分鐘內、最多 5 則國際與科技新聞。萬年 × 富貴用大人系毒舌、微政治不正確的台式幹話吐槽全球荒謬日常。",
-    "author": "萬年 × 富貴",
+    "description": "每天 6–8 分鐘、最多 5 則國際與科技新聞。由 30–40 歲台灣科技宅「萬年」先幫你把新聞講清楚，再用上班族幽默視角嘴兩句。",
+    "author": "萬年",
     "language": "zh-tw",
     "category": "News",
     "subcategory": "Daily News",
@@ -23,8 +23,8 @@ SHOW = {
 MAX_STORIES = 5
 MAX_DURATION_SEC = 600
 TARGET_MIN_CHARS = 2150
-TARGET_MAX_CHARS = 2750  # Natural +4%/+5% pace + pause smoothing ≈ 6:00–8:00 min
-TARGET_MIN_LINES = 38
+TARGET_MAX_CHARS = 2750  # Solo YunJhe @ +0% + natural pauses + 3s intro/outro ≈ 6:00–8:00
+TARGET_MIN_LINES = 14    # 5 stories × (news + insight) + intro + outro
 
 # Automatic storage cleanup / retention limits
 MAX_EPISODES = int(os.getenv("MAX_EPISODES", "60"))         # Keep latest ~2 months
@@ -35,8 +35,7 @@ MIN_KEEP_EPISODES = 3                                       # Always protect new
 SAMPLE_RATE = 24000
 MP3_BITRATE = 32000  # 32 kbps mono 24kHz (~1.5 MB per 6 min episode)
 
-# Empirically speed-matched Taiwanese Mandarin voices (~5.3 chars/s each)
-# Measured on identical sentence: YunJhe @ +0% = 9.14s, HsiaoYu @ +35% = 9.26s
+# Solo Taiwanese male tech-guy voice (unchanged +0% natural speed)
 MALE_VOICE = os.getenv("MALE_VOICE", "zh-TW-YunJheNeural")
 FEMALE_VOICE = os.getenv("FEMALE_VOICE", "zh-TW-HsiaoYuNeural")
 MALE_RATE = os.getenv("MALE_RATE", "+0%")

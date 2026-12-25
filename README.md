@@ -1,6 +1,6 @@
 # 加減聽E下
 
-每天台灣時間 **07:00** 自動抓取國際與科技新聞（最多 5 則）、撰寫幽默嘲諷男女雙人腳本、合成真實雙聲道 MP3（控制在 10 分鐘內），並自動部署成：
+每天台灣時間 **07:00** 自動抓取國際與科技新聞（最多 5 則）、以 30–40 歲台灣科技宅「萬年」單人視角先講新聞再幽默吐槽，合成台灣男聲 MP3 與 3 秒片頭／片尾曲（控制在 **6–8 分鐘**），並自動部署成：
 
 1. **手機／電腦網站 + 可安裝 PWA App**（iOS Safari「加入主畫面」／Android Chrome「安裝應用程式」）
 2. **標準 Podcast RSS Feed (`feed.xml`)**（可直接貼進 Apple Podcasts / Pocket Casts / Overcast / AntennaPod 訂閱）
@@ -62,8 +62,8 @@ python3 -m http.server 8080 --directory public
 
 在 GitHub Repo `Settings → Secrets and variables → Actions → Variables` 新增：
 - `MALE_VOICE`：預設 `zh-TW-YunJheNeural`（萬年，道地台灣男聲）
-- `FEMALE_VOICE`：預設 `zh-TW-HsiaoYuNeural`（富貴，台灣女聲；也可改為 `zh-TW-HsiaoChenNeural`）
-- `MALE_RATE` / `FEMALE_RATE`：預設 **`+0%` / `+35%`**（實測 `YunJhe` 原生比 `HsiaoYu` 快約 36%，此設定讓兩人實際語速幾乎一致約 `5.3 字/秒`，並保留自然換氣停頓）
+- `FEMALE_VOICE`：目前為單人男聲模式（保留相容，未使用）
+- `MALE_RATE`：預設 **`+0%`**（自然不趕火車的台灣男聲語速，保留換氣停頓）
 
 ## 自動清理舊集數（防止 GitHub 空間爆滿）
 
