@@ -1,5 +1,23 @@
 [
   {
+    "id": "ep-046-20261225",
+    "number": "EP.046",
+    "date": "2026/12/25",
+    "dayLabel": "週五晨間更新",
+    "title": "聖誕節還在過勞？世界早就壞掉了啦",
+    "subtitle": "聖誕節不放閃，陪你邊喝威士忌邊看這荒謬世界，從寵物AI到荷蘭禁智慧眼鏡，大人系毒舌吐槽準時開錄！",
+    "categories": [
+      "intl",
+      "ai"
+    ],
+    "totalSec": 462.731,
+    "newsCount": 5,
+    "accentVar": "--chart-3",
+    "secondaryVar": "--chart-4",
+    "motif": "orbit",
+    "audio": "episodes/ep-046-20261225.mp3"
+  },
+  {
     "id": "ep-045-20261225",
     "number": "EP.045",
     "date": "2026/12/25",
