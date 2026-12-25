@@ -441,7 +441,7 @@ def decode_mp3_to_pcm(path: Path) -> list[int]:
     return samples
 
 
-def trim_silence(samples: list[int], thresh: int = 200, pad_ms: int = 28) -> list[int]:
+def trim_silence(samples: list[int], thresh: int = 180, pad_ms: int = 45) -> list[int]:
     n = len(samples)
     start = 0
     while start < n and abs(samples[start]) < thresh:
@@ -455,10 +455,10 @@ def trim_silence(samples: list[int], thresh: int = 200, pad_ms: int = 28) -> lis
 
 def compress_internal_pauses(
     samples: list[int],
-    thresh: int = 220,
-    max_pause_ms: int = 250,
-    target_pause_ms: int = 145,
-    fade_ms: int = 10,
+    thresh: int = 200,
+    max_pause_ms: int = 550,
+    target_pause_ms: int = 340,
+    fade_ms: int = 12,
 ) -> tuple[list[int], int]:
     """Shorten overly long AI dead-air pauses inside a spoken line with gentle crossfade."""
     if not samples:
@@ -585,7 +585,7 @@ async def synth_batch(lines_text: list[str], speaker: str, out_mp3: Path) -> lis
     max_attempts = 10
     for attempt in range(max_attempts):
         try:
-            use_voice = voice if attempt < 8 else ("zh-CN-YunxiNeural" if speaker != "F" else "zh-TW-HsiaoChenNeural")
+            use_voice = voice if attempt < 8 else ("zh-CN-YunxiNeural" if speaker != "F" else FEMALE_VOICE)
             comm = edge_tts.Communicate(text=joined, voice=use_voice, rate=rate)
             audio = bytearray()
             marks: list[tuple[float, float, str]] = []
@@ -631,7 +631,7 @@ def slice_batch_pcm(full_pcm: list[int], marks: list[tuple[float, float, str]], 
         s1 = min(total_len, int(round((end_sec + 0.06) * SAMPLE_RATE)))
         if s1 <= s0:
             return None
-        slices.append(trim_silence(full_pcm[s0:s1], thresh=190, pad_ms=28))
+        slices.append(trim_silence(full_pcm[s0:s1], thresh=180, pad_ms=45))
 
     return slices if len(slices) == len(lines_text) else None
 
@@ -640,7 +640,7 @@ async def synth_line(text: str, speaker: str, out_path: Path):
     voice = FEMALE_VOICE if speaker == "F" else MALE_VOICE
     rate = FEMALE_RATE if speaker == "F" else MALE_RATE
     clean = clean_for_tts(text)
-    fallback_voice = "zh-CN-YunxiNeural" if speaker != "F" else "zh-TW-HsiaoChenNeural"
+    fallback_voice = "zh-CN-YunxiNeural" if speaker != "F" else FEMALE_VOICE
 
     for attempt in range(10):
         try:
@@ -698,14 +698,14 @@ async def render_episode_audio(lines: list[dict], out_mp3: Path, tmp_dir: Path) 
     all_pcm: list[int] = []
     timings = []
     all_pcm.extend(make_chime("intro"))
-    all_pcm.extend(make_silence(0.12))
+    all_pcm.extend(make_silence(0.28))
     prev_chapter = lines[0]["chapter"]
 
     for idx, line in enumerate(lines):
         if line["chapter"] != prev_chapter:
-            all_pcm.extend(make_silence(0.14))
+            all_pcm.extend(make_silence(0.32))
             all_pcm.extend(make_chime("chapter"))
-            all_pcm.extend(make_silence(0.11))
+            all_pcm.extend(make_silence(0.26))
             prev_chapter = line["chapter"]
 
         pcm = line_pcms[idx]
@@ -718,10 +718,10 @@ async def render_episode_audio(lines: list[dict], out_mp3: Path, tmp_dir: Path) 
             "dur": round(end_sec - start_sec, 3),
         })
         if idx < len(lines) - 1 and lines[idx + 1]["chapter"] == line["chapter"]:
-            # Tight natural podcast co-host turnaround (~95ms)
-            all_pcm.extend(make_silence(0.095))
+            # Natural breathing pause between co-hosts (~300ms)
+            all_pcm.extend(make_silence(0.30))
 
-    all_pcm.extend(make_silence(0.20))
+    all_pcm.extend(make_silence(0.35))
     all_pcm.extend(make_chime("outro"))
     encode_pcm_to_mp3(all_pcm, out_mp3)
     return round(len(all_pcm) / SAMPLE_RATE, 3), timings

@@ -35,11 +35,12 @@ MIN_KEEP_EPISODES = 3                                       # Always protect new
 SAMPLE_RATE = 24000
 MP3_BITRATE = 32000  # 32 kbps mono 24kHz (~1.5 MB per 6 min episode)
 
-# Authentic Taiwanese Mandarin voices at natural human speaking pace (not sped up)
+# Empirically speed-matched Taiwanese Mandarin voices (~5.3 chars/s each)
+# Measured on identical sentence: YunJhe @ +0% = 9.14s, HsiaoYu @ +35% = 9.26s
 MALE_VOICE = os.getenv("MALE_VOICE", "zh-TW-YunJheNeural")
-FEMALE_VOICE = os.getenv("FEMALE_VOICE", "zh-TW-HsiaoChenNeural")
-MALE_RATE = os.getenv("MALE_RATE", "+4%")
-FEMALE_RATE = os.getenv("FEMALE_RATE", "+5%")
+FEMALE_VOICE = os.getenv("FEMALE_VOICE", "zh-TW-HsiaoYuNeural")
+MALE_RATE = os.getenv("MALE_RATE", "+0%")
+FEMALE_RATE = os.getenv("FEMALE_RATE", "+35%")
 
 # RSS news sources (no API key needed)
 RSS_FEEDS = [
