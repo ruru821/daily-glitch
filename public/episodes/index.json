@@ -1,5 +1,24 @@
 [
   {
+    "id": "ep-049-20261226",
+    "number": "EP.049",
+    "date": "2026/12/26",
+    "dayLabel": "週六晨間更新",
+    "title": "今天這集比年底結案還刺激",
+    "subtitle": "帶你看NASA太空照抓到核試秘密、AI短劇泡沫化，以及全台皮皮剉的寒流。",
+    "categories": [
+      "intl",
+      "tech",
+      "tw"
+    ],
+    "totalSec": 455.027,
+    "newsCount": 8,
+    "accentVar": "--chart-3",
+    "secondaryVar": "--chart-4",
+    "motif": "orbit",
+    "audio": "episodes/ep-049-20261226.mp3"
+  },
+  {
     "id": "ep-048-20261225",
     "number": "EP.048",
     "date": "2026/12/25",

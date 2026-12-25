@@ -1,0 +1,335 @@
+{
+  "id": "ep-049-20261226",
+  "number": "EP.049",
+  "date": "2026/12/26",
+  "dayLabel": "週六晨間更新",
+  "title": "今天這集比年底結案還刺激",
+  "subtitle": "帶你看NASA太空照抓到核試秘密、AI短劇泡沫化，以及全台皮皮剉的寒流。",
+  "categories": [
+    "intl",
+    "tech",
+    "tw"
+  ],
+  "totalSec": 455.027,
+  "voices": [
+    "zh-TW-YunJheNeural"
+  ],
+  "accentVar": "--chart-3",
+  "secondaryVar": "--chart-4",
+  "motif": "orbit",
+  "audio": "episodes/ep-049-20261226.mp3",
+  "stories": [
+    {
+      "id": 0,
+      "key": "intro",
+      "category": "開場",
+      "short": "開場",
+      "title": "開場：2026/12/26 加減聽E下",
+      "summary": "歡迎收聽今天的加減聽E下，我是萬年。今天一樣幫大家整理了4則討論度爆表的國際新聞、3則科技與AI話題，最後壓軸還有一則全台上班族都非常有感的台灣在地消息。話不多說，我們馬上開始。",
+      "source": "加減聽E下",
+      "sourceDate": "2026/12/26",
+      "url": ""
+    },
+    {
+      "id": 1,
+      "key": "s1",
+      "category": "國際",
+      "short": "阿波羅照藏核試",
+      "title": "阿波羅8號照片藏近60年秘密！AI找出中國核試影像 恐是史上唯一",
+      "summary": "NASA塵封將近60年的阿波羅8號歷史資料庫，最近被人工智慧技術揪出了一個驚人的大秘密。專家利用AI重新掃描當年的太空舊照時，竟然意外在照片背景中，辨識出中國在1968年進行氫彈試爆時的強烈閃光。這項發現不僅讓天文學家跟歷史學者全體震驚，這張太空俯瞰視角拍下的核試影像，也被認為極可能是人類歷史上的唯一一次紀錄，再次證明AI拿來考古真的很有料。",
+      "source": "UDN",
+      "sourceDate": "2026/12/26",
+      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFAyYUlCR2RLOHUzRHpmSnBQOWNvaUhwVV9Wa2FxM05wLXlMaTJERTVjaGxveURYeTF2RV9iRlQ2U29pZG01bTBjX2tndXp0Unhl0gFWQVVfeXFMTmZBeWFYVUt4RzlveDFoTkJFRmVhd3g2QnMtSkE0OUo3M0xMLU54bzBGeE9EVVNLQjJlMjR3R2NtNVFmUnBzc3BfQnNQZFVYaEF2dUdSV2c?oc=5"
+    },
+    {
+      "id": 2,
+      "key": "s2",
+      "category": "國際",
+      "short": "AI短劇狂虧慘解散",
+      "title": "中國AI短劇熱潮變「韭菜」？跨界老闆慘虧解散 苦主自嘲：原來大家都在虧",
+      "summary": "過去這段時間席捲全球的AI微短劇熱潮，最近傳出大翻車。許多看好商機、從其他行業跨界砸大錢進場的老闆們，紛紛因為燒錢太快、營收慘淡而黯然解散團隊。業內人士爆料，這場看似百億商機的賽道，真正能賺到錢的其實只有極少數的平台與少數大戶，大批跟風進場的中小投資人全成了被割的韭菜。苦主們私下互相交流才發現，原來同行每個人都在慘賠，自嘲這簡直是史上最貴的一場科技學費。",
+      "source": "Yahoo新聞",
+      "sourceDate": "2026/12/26",
+      "url": "https://news.google.com/rss/articles/CBMikwNBVV95cUxNV0x3eUs5aFdPemNNN045ZDNtZ2xacnp6X3FUa3hXTzNvMmpMQURNay1ONGNobWNhdGNKaGV5VkdVSnZ3NFhINEhLOVgwY3FNNWF3SnlyWXBCSW1OM21yekM1SVAtZ01rWDJuaHZubi1OZ0N1eDFlbm1oZjBGTGFjTm9TcGpLcnZEZnBkSFhqa0hDclc4d1E2cmtITlMwdzN3M2FualFaQVpXWWRfTGhIZ20tMUFPTGlZYTZpNjFueVQ5V3FDLW0tSk9jMFpQV0FLTVU5dnNYRTVEZDZIZzRTU1Q1c09PVm0xei1wZ3dDangxNVpCQkVhTmp1dUpMbndhLVgyU2QwOFcyMmFrUnlmVHVtcUxiZWxXQmdwTm5HbTBvejBvVklaVTZYMWE1b2k3UWhVSEJpMWh6Wkxvem9IN0Y2Y2NSbGRFV0hvTGoxY24zNDlGZ2t5VHVXWDUtZE5WX1lpck5uTkVVTWFkUS1nOHVSSzE0Ym0tVkRoZHRGbEdXYkYwNjlEYzVCcGtuNG5CNFBn?oc=5"
+    },
+    {
+      "id": 3,
+      "key": "s3",
+      "category": "國際",
+      "short": "川普想打古巴內幕",
+      "title": "川普為何想攻打古巴？前美眾議員葛林：疑跟美中AI軍備競賽有關",
+      "summary": "美國政壇最近針對古巴局勢的討論度突然飆高，前美國眾議員葛林就公開分析指出，川普政府近期對古巴展現強硬態度、甚至傳出考慮動武的背後原因，其實不只是單純的地緣政治考量，很可能跟美中之間白熱化的AI與科技軍備競賽息息相關。由於古巴的戰略地理位置以及外部勢力介入的敏感性，讓美國國安團隊不得不重新評估後花園的科技安全，這場大國博弈已經從晶片一路延伸到了加勒比海。",
+      "source": "UDN",
+      "sourceDate": "2026/12/26",
+      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5ZWS02RnZmbjVteF9DeHlRazUwbm0ydlpkekhrRktwZnhaV2tpZUZNOGhrN3lKMVpUUzItcTR2Qkw0OXN2SEo3RmJiVnctYUZN?oc=5"
+    },
+    {
+      "id": 4,
+      "key": "s4",
+      "category": "國際",
+      "short": "各國奇特耶誕飲食",
+      "title": "耶誕奇特飲食！美國猶太人必衝「中餐廳」 日本瘋搶肯德基炸雞",
+      "summary": "聖誕節慶祝方式百百種，除了傳統的烤雞跟火雞，各國其實都有讓人意想不到的節日美味。像是美國的猶太社群在每年的耶誕節這一天，幾乎全家大小都會出動去排隊吃中式料理，成為有趣的文化景觀；而在日本，吃肯德基炸雞配草莓奶油蛋糕更是早在七零年代就深植人心的全民儀式。每到這天，日本各地的炸雞店門口永遠大排長龍，讓人見識到商業行銷如何成功改寫一個國家的節日胃口。",
+      "source": "中時新聞網",
+      "sourceDate": "2026/12/26",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE9hS1pSeHBjRW43OHVjbDVZQTZfQkNyNzZHM3FRNW5EMGg4UWFvR1Z6YVVmb3NfemFnYU1TbzBsRjVUZGhwbm9Ga21JakFYa1VwQjN4ZEk4Z2I3eGpMcWxmM3o3T1cwMUdpX3U4dDNR?oc=5"
+    },
+    {
+      "id": 5,
+      "key": "s5",
+      "category": "科技",
+      "short": "新疆MERS病毒源頭",
+      "title": "新疆MERS基因比對出爐！WHO證與「哈薩克駱駝病毒高度吻合」",
+      "summary": "世界衛生組織針對中國新疆先前通報的MERS中東呼吸症候群確診病例，公布了最新的基因定序比對結果。WHO證實，這幾起病例的病毒基因，與哈薩克當地的駱駝體內所帶有的病毒株高度吻合。雖然世衛也強調，目前這幾起確診病例彼此之間並沒有直接的流行病學關聯，但隨著跨國動物病毒的基因比對出爐，也再次提醒周邊地區對於跨境動物疫情與公共衛生的監控絕對不能鬆懈。",
+      "source": "中天新聞網",
+      "sourceDate": "2026/12/26",
+      "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE1TNVA3RWVnZDhscGJ1MEtJX251V3FPSjBlUFNyUktMRV9kV2tyS0R4MXZBZ0pDR1hMLWlHWGhQZXZhdlZsZVVGLTFKdDNRU2JrWmtZ?oc=5"
+    },
+    {
+      "id": 6,
+      "key": "s6",
+      "category": "科技",
+      "short": "南韓反彈劾學運",
+      "title": "南韓8500人上街挺司法獨立反彈劾！24所大學集結國會：執政黨活成他們當年討厭的樣貌",
+      "summary": "南韓政壇動盪持續延燒，大批不滿政治干預司法的大學生與市民走上街頭，串聯全韓國24所大學在國會外集結，人數一度突破八千五百人。抗議群眾高舉標語，強烈抗議執政黨對司法獨立的干預與彈劾動作，甚至痛批執政黨如今的作法，根本是活成了他們當年最討厭的威權樣子。這股寒冬中的學生抗爭運動還迅速擴散到演藝圈，許多年輕網友紛紛湧入知名藝人的社群平台留言，呼籲公眾人物在這個關鍵時刻站出來發聲。",
+      "source": "風傳媒",
+      "sourceDate": "2026/12/26",
+      "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5GOHR3X1FTN05OZnQzVW80eDNETkRKcUtGQ0tlQVNXaTdsTjJGcWtMdkoxenBDUHNWc1BsOUwtX2hYeHpHb0pweUx5dldEZw?oc=5"
+    },
+    {
+      "id": 7,
+      "key": "s7",
+      "category": "科技",
+      "short": "AI加速引發離職潮",
+      "title": "TechCrunch：2026年是AI技術發展過快導致科技人才「跑路」的一年",
+      "summary": "科技外媒TechCrunch總結了這一年科技圈的獨特現象，指出2026年不只是大家熟悉的職場憤怒離職，更是出現了所謂的「節奏性離職潮」。許多頂尖的AI研究人員與工程師，因為擔心人工智慧技術發展的速度遠遠超越了安全控管的底線，選擇主動跳車、拒絕繼續參與失控的超智慧競賽。這股內部人才的出走潮，也正在倒逼整個科技產業重新思考，在追求效能的同時，到底該怎麼建立真正讓人安心的監管機制。",
+      "source": "TechCrunch",
+      "sourceDate": "2026/12/26",
+      "url": "https://techcrunch.com/2026/12/25/2026-was-the-year-ai-pace-quitting-being-a-thing/"
+    },
+    {
+      "id": 8,
+      "key": "s8",
+      "category": "台灣",
+      "short": "寒流急凍低溫特報",
+      "title": "下探6度！寒流殺到18縣市低溫特報 雨彈連炸2天",
+      "summary": "今天的台灣壓軸新聞絕對讓大家皮皮剉。入冬以來最強的一波寒流正式南下，氣象署一口氣發布了全台18縣市的低溫特報，各地氣溫一路溜滑梯，中部以北與宜蘭地區低溫甚至會直接下探到6到8度左右，加上華南雲雨區東移，全台各地不但冷得要命，還得忍受雨彈連炸兩天的濕冷魔法攻擊。氣象專家也提醒，這波寒流不僅威力猛烈，高山地區降雪機率相當高，上班族通勤跟跨年出門千萬要把最厚重的大衣跟發熱衣通通拿出來穿好。",
+      "source": "Yahoo新聞",
+      "sourceDate": "2026/12/26",
+      "url": "https://news.google.com/rss/articles/CBMiswJBVV95cUxNLXNXQWVUZ0FPX2xfYWVHbFBJSkRpWHlUX2puSkV1Q2VZbnF5OWlocUdkS2Y1VDZNeGlhNlZ1NVA3UEtnY0NaVGpsck1JRGFBWUxUZ2M1SUFkTVRXNFhmeTVlVHd5ekNvZTVFWlduX0dRQVNjOGYyb0NrMUM3aTRfMDdLZ3FYNlk2SGw4NDkwbXFKX3ZuMlRld3lPUEhzamp2X1BNUjB0VHZGR3dMd2I2cVBFZWZESFdoTVMyNzlfMHhfakNSd2NjMW5ZZV9aa0tkVTZsclhJQUxGMmRnUkNHZkdLVnRKV0hIZTc0SGo0Zk1QTlpURFo2Y0RjUm1DM2ZYbTJLQ2M2S1lEZ3Rod2U1dFZyaUVpd2FiQV9oei0zMEpFreNVlRVWDNCckZFdkdTbThv?oc=5"
+    },
+    {
+      "id": 9,
+      "key": "outro",
+      "category": "收尾",
+      "short": "收尾",
+      "title": "收尾",
+      "summary": "好啦，以上就是今天的全部重點新聞。外面真的超級冷，大家出門上班上課務必要多穿一點、小心保暖。如果喜歡我們的節目，歡迎按下訂閱跟追蹤，我們明天同一時間再見，大家掰掰。",
+      "source": "萬年",
+      "sourceDate": "2026/12/26",
+      "url": ""
+    }
+  ],
+  "lines": [
+    {
+      "chapter": 0,
+      "speaker": "M",
+      "tag": "開場",
+      "text": "老實說，今天外面的溫度真的是冷到沒朋友，但新聞還是要看。歡迎收聽今天的《加減聽E下》，我是萬年。今天一樣幫大家準備了4則關注度最高的國際大事、3則科技圈的最新動態，最後還有一則全台上班族這兩天皮皮剉的在地消息。話不多說，我們馬上切入第一則新聞。"
+    },
+    {
+      "chapter": 1,
+      "speaker": "M",
+      "tag": "新聞",
+      "text": "首先來看第一則國際新聞。美國太空總署也就是NASA，最近有一項相當驚人的考古發現引起了全球科學界的高度關注。原來是他們將塵封將近六十年的阿波羅八號歷史任務資料庫全面數位化時，有研究團隊透過最新的人工智慧技術進行高解析度重新掃描。結果令人大開眼界的是，AI竟然在其中一張當年由太空船拍攝的模糊舊照背景中，意外辨識出了中國在西元一九六八年進行氫彈試爆時所產生的強烈閃光。這項跨時代的重大發現不僅讓許多資深的天文學者與歷史研究人員感到不可思議，這張透過獨特太空俯瞰視角捕捉到的核試畫面，也被業界評估極可能是人類歷史上絕無僅有的唯一一次太空紀錄，再次向世人證明了將人工智慧技術應用在歷史資料考古上，真的可以激盪出讓人拍案叫絕的火花與重大突破。"
+    },
+    {
+      "chapter": 1,
+      "speaker": "M",
+      "tag": "淺見",
+      "text": "AI連六十年前的舊照都不放過。"
+    },
+    {
+      "chapter": 2,
+      "speaker": "M",
+      "tag": "新聞",
+      "text": "再來第二則國際新聞。過去這段時間在全球市場席捲無數目光、被無數資本家視為下一個超級金雞母的AI微短劇熱潮，最近竟然傳出了全面大翻車的慘烈消息。許多原本看好這波龐大商機、從各行各業跨界砸下重金企圖分一杯羹的投資老闆們，紛紛因為燒錢速度實在太快、後續營收卻慘澹不堪而選擇黯然解散團隊。根據業內知名的資深人士爆料指出，這場看似商機無限、產值動輒百億的熱門賽道，背後真正能夠賺到真金白銀的其實只有金字塔頂端的少數幾家大型平台與極少數超級大戶，至於那些大批跟風盲目進場的中小投資人，最後幾乎全成了資本市場上被無情收割的韭菜。許多苦主私底下互相串聯交流後才驚覺，原來同行每個人都在背負沉重的虧損，大家也只能紛紛自嘲這簡直是出社會以來繳過最貴的一場科技學費。"
+    },
+    {
+      "chapter": 2,
+      "speaker": "M",
+      "tag": "淺見",
+      "text": "翻譯一下：老闆們的年終就這樣燒光了。"
+    },
+    {
+      "chapter": 3,
+      "speaker": "M",
+      "tag": "新聞",
+      "text": "第三則國際新聞帶大家關注美國政壇的最新動態。美國政壇最近針對加勒比海島國古巴的局勢討論度突然急速飆高，前美國眾議員瑪喬麗泰勒葛林就公開發表分析指出，川普政府近期對古巴展現出前所未有的強硬外交態度、甚至私下傳出不排除考慮動武的背後真正原因，其實遠不只是傳統上單純的地緣政治權力考量，極有可能跟當前美中之間打得難分難解、白熱化的AI與先進科技軍備競賽有著密不可分的深層關係。由於古巴特殊的戰略地理位置以及外部競爭勢力頻繁介入的敏感特性，讓美國的國家安全團隊不得不重新審慎評估自家後花園在數位與科技時代的安全防線。這場大國之間的高規格博弈，目前已經正式從傳統的半導體晶片一路延伸擴散到了加勒比海的浪潮之中。"
+    },
+    {
+      "chapter": 3,
+      "speaker": "M",
+      "tag": "淺見",
+      "text": "連打仗都要扯AI，這理由會不會太潮。"
+    },
+    {
+      "chapter": 4,
+      "speaker": "M",
+      "tag": "新聞",
+      "text": "第四則國際新聞帶大家輕鬆一下，來看點世界各地相當奇特的耶誕節飲食文化。聖誕節雖然是西方傳統節日，但全球慶祝的方式可以說百百種，除了大家耳熟能詳的傳統烤雞跟聖誕火雞之外，各國其實都有讓人意想不到的獨特節日美味。像是美國的猶太社群在每年的耶誕節這一天，幾乎全家大小都會全體出動去排隊品嚐中式料理，這已經逐漸演變成當地非常獨特的文化景觀；而在亞洲的日本，每到耶誕節就要吃肯德基炸雞搭配草莓鮮奶油蛋糕，更是早在七零年代透過強大商業廣告就深植人心的全民過節儀式。每到這一天，日本全國各地的肯德基炸雞店門口永遠都是大排長龍的盛況，也讓人再次見識到精準的商業行銷究竟有多麼厲害，能夠成功改寫一個國家的節日胃口。"
+    },
+    {
+      "chapter": 4,
+      "speaker": "M",
+      "tag": "淺見",
+      "text": "肯德基公關行銷課本直接寫進去。"
+    },
+    {
+      "chapter": 5,
+      "speaker": "M",
+      "tag": "新聞",
+      "text": "接著把焦點轉到科技與醫療類別的第一則新聞。世界衛生組織針對中國新疆先前正式通報的數起MERS中東呼吸症候群確診病例，在近日正式對外公佈了最新的基因定序比對結果。世界衛生組織官方證實，這幾起確診病例身上所帶有的病毒基因序列，與鄰國哈薩克當地野生駱駝體內所帶有的特定病毒株呈現高度吻合的狀態。雖然世衛組織在報告中也特別強調，目前這幾起確診病例彼此之間並沒有直接的流行病學傳染關聯，但隨著這一份跨國動物病毒的基因比對結果正式出爐，也再次敲響了警鐘，強烈提醒周邊各國對於跨境動物疫情的傳播防範與公共衛生監控，絕對不能有任何一絲一毫的鬆懈。"
+    },
+    {
+      "chapter": 5,
+      "speaker": "M",
+      "tag": "淺見",
+      "text": "駱駝也是很無辜中槍。"
+    },
+    {
+      "chapter": 6,
+      "speaker": "M",
+      "tag": "新聞",
+      "text": "科技類別第二則我們來關心南韓政壇的最新局勢。南韓國內的政治動盪在近期持續延燒擴大，大批對於政治力強行干預司法體系感到憤怒的大學生與普通市民紛紛勇敢走上街頭，串聯了全韓國總共二十四所大學在國會大廈外進行大規模集結抗議，現場抗議人數一度突破八千五百人大關。抗議群眾紛紛高舉著各式強烈標語，公開抗議執政黨對獨立司法體系的粗暴干預以及一連串的彈劾動作，甚至毫不留情地痛批執政黨如今的掌權作法，根本就是活成了他們當年自己最討厭的那種威權模樣。這股在寒冬中燃燒的學生抗爭運動，隨後還迅速向外擴散到演藝圈與文化界，許多南韓年輕網友紛紛湧入知名公眾人物與藝人的社群平台底下留言，強烈呼籲公眾人物在這個民主關鍵時刻應該挺身而出發聲。"
+    },
+    {
+      "chapter": 6,
+      "speaker": "M",
+      "tag": "淺見",
+      "text": "南韓大學生抗議的行動力從沒讓人失望過。"
+    },
+    {
+      "chapter": 7,
+      "speaker": "M",
+      "tag": "新聞",
+      "text": "科技類別第三則來瞧瞧權威科技外媒TechCrunch所做出的年度深入觀察。科技外媒TechCrunch在年末總結了這一整年全球科技圈發生的各種獨特社會現象，特別指出二千零六年不僅是大家所熟知的職場憤怒離職年，更是演變出了所謂相當罕見的「節奏性離職潮」。許多站在產業最前端的頂尖人工智慧研究人員與核心工程師，因為深刻擔憂人工智慧技術發展的速度已經遠遠超越了全球現有的安全控管底線，因而選擇主動跳車辭職，堅決拒絕繼續參與這場幾近失控的超智慧軍備競賽。這股科技業內部頂尖人才的出走潮，目前也正在倒逼整個科技產業必須重新深刻思考，在盲目追求高效率與商業極大化的同時，到底該如何建立一套真正能讓大眾安心的有效監管機制。"
+    },
+    {
+      "chapter": 7,
+      "speaker": "M",
+      "tag": "淺見",
+      "text": "主管：不要怕，這叫敏捷離職。"
+    },
+    {
+      "chapter": 8,
+      "speaker": "M",
+      "tag": "新聞",
+      "text": "最後壓軸的第八則新聞，我們把目光完全拉回我們最熟悉的台灣在地。今天的台灣壓軸新聞絕對會讓所有通勤族跟在地鄉親皮皮剉。入冬以來威力最強大的一波霸王級寒流已經正式南下侵襲台灣，中央氣象署一口氣發布了全台高達十八個縣市的低溫特報，各地氣溫幾乎是全面溜滑梯般直直落，中部以北以及宜蘭地區的平地低溫甚至會直接下探到攝氏六到八度左右的冰點。再加上華南雲雨區東移的雙重夾擊，全台各地不但冷得讓人直發抖，還必須忍受雨彈連炸兩天的濕冷魔法攻擊。氣象專家也特別提醒大家，這波寒流不僅威力相當猛烈，高山地區降溫極快，降雪機率可說是相當高，所有上班族通勤以及準備跨年出門跨年的朋友，千萬記得把家裡最厚重的大衣跟發熱衣通通拿出來穿好穿滿。"
+    },
+    {
+      "chapter": 8,
+      "speaker": "M",
+      "tag": "淺見",
+      "text": "明天上班如果有人穿棉被出門，請不要笑他。"
+    },
+    {
+      "chapter": 9,
+      "speaker": "M",
+      "tag": "收尾",
+      "text": "好啦，今天的《加減聽E下》就差不多聊到這邊。外面真的超級冷，大家出門上班上課務必要多穿一點、小心保暖。如果喜歡我們的節目，歡迎按下訂閱跟追蹤，我們明天同一時間再見，大家掰掰。"
+    }
+  ],
+  "timings": [
+    {
+      "start": 3.28,
+      "end": 23.769,
+      "dur": 20.489
+    },
+    {
+      "start": 24.899,
+      "end": 74.685,
+      "dur": 49.786
+    },
+    {
+      "start": 74.985,
+      "end": 77.328,
+      "dur": 2.344
+    },
+    {
+      "start": 78.458,
+      "end": 130.066,
+      "dur": 51.608
+    },
+    {
+      "start": 130.366,
+      "end": 133.344,
+      "dur": 2.977
+    },
+    {
+      "start": 134.474,
+      "end": 181.55,
+      "dur": 47.077
+    },
+    {
+      "start": 181.85,
+      "end": 185.157,
+      "dur": 3.306
+    },
+    {
+      "start": 186.287,
+      "end": 233.301,
+      "dur": 47.014
+    },
+    {
+      "start": 233.601,
+      "end": 236.176,
+      "dur": 2.575
+    },
+    {
+      "start": 237.306,
+      "end": 278.9,
+      "dur": 41.595
+    },
+    {
+      "start": 279.2,
+      "end": 280.795,
+      "dur": 1.595
+    },
+    {
+      "start": 281.925,
+      "end": 329.976,
+      "dur": 48.051
+    },
+    {
+      "start": 330.276,
+      "end": 333.298,
+      "dur": 3.022
+    },
+    {
+      "start": 334.428,
+      "end": 379.604,
+      "dur": 45.176
+    },
+    {
+      "start": 379.904,
+      "end": 382.722,
+      "dur": 2.818
+    },
+    {
+      "start": 383.852,
+      "end": 431.69,
+      "dur": 47.838
+    },
+    {
+      "start": 431.99,
+      "end": 435.357,
+      "dur": 3.367
+    },
+    {
+      "start": 436.487,
+      "end": 451.677,
+      "dur": 15.19
+    }
+  ]
+}
