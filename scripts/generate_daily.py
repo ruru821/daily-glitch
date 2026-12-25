@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Daily automated podcast generator for 《早安！世界又壞掉了》 (Daily Glitch).
+Daily automated podcast generator for 《加減聽E下》.
 
 Pipeline:
   1. Fetch latest international & tech RSS/Atom headlines (no API key required)
@@ -167,7 +167,7 @@ def build_script_prompt(candidates: list[dict], today_str: str, ep_num: str) -> 
         )
     news_text = "\n".join(bullet_lines)
 
-    return f"""請擔任台灣晨間新聞 Podcast《早安！世界又壞掉了》的雙人編劇，撰寫 {today_str} 的 {ep_num}。
+    return f"""請擔任台灣晨間新聞 Podcast《加減聽E下》的雙人編劇，撰寫 {today_str} 的 {ep_num}。
 
 【兩位主持人與化學反應（抓台灣《百靈果 News》那種大人系、喝酒聊天、嘴賤又超好笑的默契）】
 - M（萬年，男）：直男幹話王、科技業社畜、講話冷面又欠揍，擅長用感情史、渣男比喻、職場黑話跟成年人懂的梗把嚴肅新聞講到超荒謬。
@@ -195,7 +195,7 @@ def build_script_prompt(candidates: list[dict], today_str: str, ep_num: str) -> 
   "subtitle": "一句大人系口語總結本集重點（55字內）",
   "categories": ["intl", "ai"],
   "stories": [
-    {{ "id": 0, "key": "intro", "category": "開場", "short": "開場", "title": "開場：{today_str} 早安幹話時間", "summary": "...", "source": "早安！世界又壞掉了", "sourceDate": "{today_str}", "url": "" }},
+    {{ "id": 0, "key": "intro", "category": "開場", "short": "開場", "title": "開場：{today_str} 早安幹話時間", "summary": "...", "source": "加減聽E下", "sourceDate": "{today_str}", "url": "" }},
     {{ "id": 1, "key": "s1", "category": "國際或科技或AI或財經", "short": "4至6字短標", "title": "繁中新聞標題", "summary": "一句毒舌摘要", "source": "原始媒體名稱", "sourceDate": "{today_str}", "url": "原始新聞連結" }},
     {{ "id": 6, "key": "outro", "category": "收尾", "short": "收尾", "title": "收尾", "summary": "...", "source": "萬年 × 富貴", "sourceDate": "{today_str}", "url": "" }}
   ],
@@ -348,11 +348,11 @@ def fallback_template_script(candidates: list[dict], today_str: str) -> dict:
             "id": 0, "key": "intro", "category": "開場", "short": "開場",
             "title": f"開場：{today_str} 晨間新聞快報",
             "summary": "尚未設定 LLM API Key，本集使用 RSS 原文摘要模板示範生成流程。",
-            "source": "早安！世界又壞掉了", "sourceDate": today_str, "url": "",
+            "source": "加減聽E下", "sourceDate": today_str, "url": "",
         }
     ]
     lines = [
-        {"chapter": 0, "speaker": "M", "tag": "開場", "text": f"早安各位，今天是 {today_str}，歡迎收聽《早安！世界又壞掉了》，我是萬年。"},
+        {"chapter": 0, "speaker": "M", "tag": "開場", "text": f"早安各位，今天是 {today_str}，歡迎收聽《加減聽E下》，我是萬年。"},
         {"chapter": 0, "speaker": "F", "tag": "開場", "text": "我是富貴！直接帶大家掃描今天最新抓到的國際跟科技新聞。"},
     ]
     for i, item in enumerate(picked, 1):
@@ -405,7 +405,7 @@ def generate_script(candidates: list[dict], today_str: str, ep_num: str, allow_t
         # Auto-expand once if draft is too short for the 6–8 min target
         if chars < 1950 or n_lines < 32:
             print(f"  [script] draft too short (<1950 chars or <32 lines), running expansion pass...", flush=True)
-            expand_prompt = f"""你剛寫的這集《早安！世界又壞掉了》草稿只有 {n_lines} 句、{chars} 字，錄出來會太短（不到 6 分鐘）。
+            expand_prompt = f"""你剛寫的這集《加減聽E下》草稿只有 {n_lines} 句、{chars} 字，錄出來會太短（不到 6 分鐘）。
 請在「完全保留原本 5 則新聞事實、來源、連結」的前提下，把每則新聞的雙人鬥嘴拉長擴寫，**加多萬年（M）和富貴（F）之間百靈果式的大人系吐槽、生活幹話比喻、互相插嘴補刀**，讓整體對話達到 **{TARGET_MIN_CHARS}～{TARGET_MAX_CHARS} 個中文字、38～48 句來回對話**（目標 6:00～8:00），句子維持自然連貫台灣口語、不要太多句號、不要中國用語。
 
 只輸出擴寫後的完整純 JSON（相同結構，不要加 markdown 說明）：
@@ -835,7 +835,7 @@ async def main_async(args):
     today_str = now_tw.strftime("%Y/%m/%d")
     weekday_zh = ["週一", "週二", "週三", "週四", "週五", "週六", "週日"][now_tw.weekday()]
 
-    print(f"=== Daily Glitch Generator ({today_str} {weekday_zh}) ===", flush=True)
+    print(f"=== 加減聽E下 Generator ({today_str} {weekday_zh}) ===", flush=True)
     candidates = fetch_candidate_news()
     if args.fetch_only:
         print(f"Fetched {len(candidates)} candidate stories. Sample:")

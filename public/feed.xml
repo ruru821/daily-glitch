@@ -3,17 +3,17 @@
      xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
      xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>早安！世界又壞掉了</title>
+    <title>加減聽E下</title>
     <link>https://ruru821.github.io/daily-glitch</link>
     <atom:link href="https://ruru821.github.io/daily-glitch/feed.xml" rel="self" type="application/rss+xml" />
     <description>每天 10 分鐘內、最多 5 則國際與科技新聞。萬年 × 富貴用大人系毒舌、微政治不正確的台式幹話吐槽全球荒謬日常。</description>
     <language>zh-tw</language>
-    <itunes:author>萬年 × 富貴 (Daily Glitch)</itunes:author>
+    <itunes:author>萬年 × 富貴</itunes:author>
     <itunes:summary>每天 10 分鐘內、最多 5 則國際與科技新聞。萬年 × 富貴用大人系毒舌、微政治不正確的台式幹話吐槽全球荒謬日常。</itunes:summary>
     <itunes:explicit>false</itunes:explicit>
     <itunes:type>episodic</itunes:type>
     <itunes:owner>
-      <itunes:name>萬年 × 富貴 (Daily Glitch)</itunes:name>
+      <itunes:name>萬年 × 富貴</itunes:name>
       <itunes:email>dailyglitch@example.com</itunes:email>
     </itunes:owner>
     <itunes:image href="https://ruru821.github.io/daily-glitch/icons/cover.png" />

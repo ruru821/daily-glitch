@@ -9,10 +9,10 @@ INDEX_JSON = EPISODES_DIR / "index.json"
 FEED_XML = PUBLIC_DIR / "feed.xml"
 
 SHOW = {
-    "title": "早安！世界又壞掉了",
-    "english_title": "Daily Glitch",
+    "title": "加減聽E下",
+    "english_title": "加減聽E下",
     "description": "每天 10 分鐘內、最多 5 則國際與科技新聞。萬年 × 富貴用大人系毒舌、微政治不正確的台式幹話吐槽全球荒謬日常。",
-    "author": "萬年 × 富貴 (Daily Glitch)",
+    "author": "萬年 × 富貴",
     "language": "zh-tw",
     "category": "News",
     "subcategory": "Daily News",

@@ -130,7 +130,7 @@
       navigator.mediaSession.metadata = new MediaMetadata({
         title: `${currentEp.number}｜${currentEp.title}`,
         artist: "萬年 × 富貴",
-        album: "早安！世界又壞掉了",
+        album: "加減聽E下",
         artwork: [
           { src: "icons/icon-192.png", sizes: "192x192", type: "image/png" },
           { src: "icons/icon-512.png", sizes: "512x512", type: "image/png" }
