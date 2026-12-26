@@ -836,12 +836,13 @@ async def synth_batch(
     joined = "\n\n".join(lines_text)
     loop = asyncio.get_running_loop()
 
-    primary_attempts = 18
+    allow_fallback = os.getenv("ALLOW_VOICE_FALLBACK", "false").lower() == "true"
+    primary_attempts = 30
     fallback_voice = "zh-CN-YunxiNeural" if speaker != "F" else FEMALE_VOICE
-    if forced_voice is not None:
-        voices_plan = [voice] * primary_attempts
+    if allow_fallback and forced_voice is None and voice != fallback_voice:
+        voices_plan = [voice] * primary_attempts + [fallback_voice, fallback_voice]
     else:
-        voices_plan = [voice] * primary_attempts + ([fallback_voice, fallback_voice] if voice != fallback_voice else [])
+        voices_plan = [voice] * primary_attempts
     total_attempts = len(voices_plan)
 
     for attempt, use_voice in enumerate(voices_plan):
