@@ -1,5 +1,24 @@
 [
   {
+    "id": "ep-049-20261227",
+    "number": "EP.049",
+    "date": "2026/12/27",
+    "dayLabel": "週日晨間更新",
+    "title": "休假結束比停火協議還短",
+    "subtitle": "今天帶你看 4 則國際動態、3 則科技與 AI 焦點，再加上台鐵新自強號出軌的台灣壓軸新聞。",
+    "categories": [
+      "intl",
+      "tech",
+      "tw"
+    ],
+    "totalSec": 451.172,
+    "newsCount": 8,
+    "accentVar": "--chart-3",
+    "secondaryVar": "--chart-4",
+    "motif": "orbit",
+    "audio": "episodes/ep-049-20261227.mp3"
+  },
+  {
     "id": "ep-048-20261225",
     "number": "EP.048",
     "date": "2026/12/25",
