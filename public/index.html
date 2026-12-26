@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="alternate" type="application/rss+xml" title="加減聽E下 Podcast RSS" href="feed.xml" />
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
   <title>加減聽E下 — 每日 6–8 分鐘國際×科技×台灣 Podcast</title>
 </head>
 <body>
@@ -182,7 +182,7 @@
           <div class="section-head"><h2>每日全自動更新流程</h2></div>
           <ol style="font-size:13px;color:var(--muted);padding-left:18px;margin:0;display:flex;flex-direction:column;gap:8px;">
             <li><strong>07:00（台灣時間）</strong> GitHub Actions 排程自動啟動。</li>
-            <li>抓取 Google News 國際/台灣、BBC、Guardian、DW、TechCrunch、The Verge、Ars Technica、iThome、公視與中央社 RSS。</li>
+            <li>抓取 <strong>BBC、Reuters、NYT、Guardian、NPR、DW、France 24、Al Jazeera</strong>（國際）＋ <strong>TechCrunch、The Verge、Ars Technica、Wired、CNBC Tech、NYT Tech、MIT Tech Review</strong>（科技）＋ <strong>公視／中央社／Google News 台灣</strong>（壓軸）。</li>
             <li>呼叫 Gemini API 選出<strong>熱門國際 4 則＋科技 3 則＋壓軸台灣 1 則</strong>，每則先報新聞再補一句 <strong>20 字內個人淺見</strong>。</li>
             <li>透過 <code>edge-tts</code> + <code>PyAV</code> 合成萬年男聲 MP3 與 3 秒片頭／片尾曲。</li>
             <li>自動更新網站 <code>index.json</code>、<code>feed.xml</code> 並部署到 GitHub Pages。</li>
@@ -210,6 +210,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

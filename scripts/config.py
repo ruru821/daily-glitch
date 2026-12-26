@@ -47,20 +47,28 @@ FEMALE_RATE = os.getenv("FEMALE_RATE", "+35%")
 
 # RSS news sources (no API key needed)
 RSS_FEEDS = [
-    # International (top / trending first)
-    {"name": "Google News 國際", "category": "國際", "url": "https://news.google.com/rss/headlines/section/topic/WORLD?hl=zh-TW&gl=TW&ceid=TW:zh-Hant"},
+    # International — 100% mainstream foreign media
     {"name": "BBC World", "category": "國際", "url": "https://feeds.bbci.co.uk/news/world/rss.xml"},
+    {"name": "Reuters World", "category": "國際", "url": "https://news.google.com/rss/search?q=site:reuters.com/world+when:2d&hl=en-US&gl=US&ceid=US:en"},
+    {"name": "New York Times World", "category": "國際", "url": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml"},
     {"name": "The Guardian World", "category": "國際", "url": "https://www.theguardian.com/world/rss"},
+    {"name": "NPR World", "category": "國際", "url": "https://feeds.npr.org/1004/rss.xml"},
     {"name": "DW World", "category": "國際", "url": "https://rss.dw.com/rdf/rss-en-world"},
-    # Tech & AI
+    {"name": "France 24", "category": "國際", "url": "https://www.france24.com/en/rss"},
+    {"name": "Al Jazeera", "category": "國際", "url": "https://www.aljazeera.com/xml/rss/all.xml"},
+    # Tech & AI — 100% mainstream foreign tech/business media
     {"name": "TechCrunch", "category": "科技", "url": "https://techcrunch.com/feed/"},
     {"name": "The Verge", "category": "科技", "url": "https://www.theverge.com/rss/index.xml"},
     {"name": "Ars Technica", "category": "科技", "url": "https://feeds.arstechnica.com/arstechnica/index"},
-    {"name": "iThome 新聞", "category": "科技", "url": "https://www.ithome.com.tw/rss"},
+    {"name": "New York Times Tech", "category": "科技", "url": "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml"},
+    {"name": "CNBC Tech", "category": "科技", "url": "https://www.cnbc.com/id/19854910/device/rss/rss.html"},
+    {"name": "Wired", "category": "科技", "url": "https://www.wired.com/feed/rss"},
+    {"name": "BBC Technology", "category": "科技", "url": "https://feeds.bbci.co.uk/news/technology/rss.xml"},
+    {"name": "MIT Technology Review", "category": "科技", "url": "https://www.technologyreview.com/feed/"},
     # Taiwan finale (unrestricted topic: politics / society / life / economy / etc.)
-    {"name": "Google News 台灣", "category": "台灣", "url": "https://news.google.com/rss?hl=zh-TW&gl=TW&ceid=TW:zh-Hant"},
     {"name": "公視新聞網 PTS", "category": "台灣", "url": "https://news.pts.org.tw/xml/newsfeed.xml"},
     {"name": "中央社 CNA 政治", "category": "台灣", "url": "https://feeds.feedburner.com/rsscna/politics"},
     {"name": "中央社 CNA 生活", "category": "台灣", "url": "https://feeds.feedburner.com/rsscna/lifehealth"},
     {"name": "中央社 CNA 社會", "category": "台灣", "url": "https://feeds.feedburner.com/rsscna/local"},
+    {"name": "Google News 台灣", "category": "台灣", "url": "https://news.google.com/rss?hl=zh-TW&gl=TW&ceid=TW:zh-Hant"},
 ]

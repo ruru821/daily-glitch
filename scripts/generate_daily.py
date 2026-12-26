@@ -119,10 +119,17 @@ def parse_feed_items(data: bytes, source_name: str, category: str, limit: int = 
     return items
 
 
-def load_recent_titles(max_eps: int = 7) -> set[str]:
-    seen = set()
+def _bigrams(text: str) -> set[str]:
+    norm = re.sub(r"\W+", "", (text or "").lower())
+    return {norm[i:i + 2] for i in range(len(norm) - 1)} if len(norm) >= 2 else ({norm} if norm else set())
+
+
+def load_recent_history(max_eps: int = 7) -> tuple[set[str], set[str], list[set[str]]]:
+    seen_titles: set[str] = set()
+    seen_urls: set[str] = set()
+    seen_bigrams: list[set[str]] = []
     if not INDEX_JSON.exists():
-        return seen
+        return seen_titles, seen_urls, seen_bigrams
     idx = json.loads(INDEX_JSON.read_text(encoding="utf-8"))
     for entry in idx[:max_eps]:
         ep_file = EPISODES_DIR / f"{entry['id']}.json"
@@ -130,33 +137,74 @@ def load_recent_titles(max_eps: int = 7) -> set[str]:
             continue
         ep = json.loads(ep_file.read_text(encoding="utf-8"))
         for st in ep.get("stories", []):
-            seen.add(re.sub(r"\W+", "", st.get("title", "").lower()))
-    return seen
+            if st.get("key") in ("intro", "outro") or st.get("category") in ("開場", "收尾"):
+                continue
+            title = st.get("title", "")
+            norm = re.sub(r"\W+", "", title.lower())
+            if norm:
+                seen_titles.add(norm)
+            url = (st.get("url") or "").strip().split("?")[0]
+            if url:
+                seen_urls.add(url)
+            bg = _bigrams(title)
+            if len(bg) >= 4:
+                seen_bigrams.append(bg)
+    return seen_titles, seen_urls, seen_bigrams
+
+
+def _interleave_buckets(buckets: list[list[dict]], cap: int) -> list[dict]:
+    """Take top items round-robin from every outlet so one feed never crowds out the rest."""
+    out: list[dict] = []
+    pos = 0
+    while len(out) < cap:
+        added = False
+        for b in buckets:
+            if pos < len(b):
+                out.append(b[pos])
+                added = True
+                if len(out) >= cap:
+                    break
+        if not added:
+            break
+        pos += 1
+    return out
 
 
 def fetch_candidate_news(feeds: list[dict] = RSS_FEEDS) -> list[dict]:
-    recent = load_recent_titles()
-    intl_pool, tech_pool, tw_pool = [], [], []
+    seen_titles, seen_urls, seen_bigrams = load_recent_history()
+    intl_buckets: list[list[dict]] = []
+    tech_buckets: list[list[dict]] = []
+    tw_buckets: list[list[dict]] = []
     for feed in feeds:
         try:
             raw = fetch_url(feed["url"])
-            parsed = parse_feed_items(raw, feed["name"], feed["category"], limit=6)
+            parsed = parse_feed_items(raw, feed["name"], feed["category"], limit=5)
             print(f"  [rss] {feed['name']}: {len(parsed)} items", flush=True)
+            fresh: list[dict] = []
             for it in parsed:
                 norm = re.sub(r"\W+", "", it["title"].lower())
-                if norm in recent:
+                base_url = (it.get("link") or "").strip().split("?")[0]
+                if norm in seen_titles or (base_url and base_url in seen_urls):
                     continue
+                bg = _bigrams(it["title"])
+                if len(bg) >= 4 and any(len(bg & prev) / min(len(bg), len(prev)) >= 0.55 for prev in seen_bigrams):
+                    continue
+                fresh.append(it)
+            if fresh:
                 if feed["category"] == "國際":
-                    intl_pool.append(it)
+                    intl_buckets.append(fresh)
                 elif feed["category"] == "台灣":
-                    tw_pool.append(it)
+                    tw_buckets.append(fresh)
                 else:
-                    tech_pool.append(it)
+                    tech_buckets.append(fresh)
         except Exception as e:
             print(f"  [rss warn] {feed['name']} skipped: {e}", flush=True)
 
-    # Return balanced candidate pool across all three sections
-    candidates = intl_pool[:16] + tech_pool[:12] + tw_pool[:12]
+    # Return round-robin balanced pool across all mainstream foreign outlets + Taiwan finale
+    intl_picked = _interleave_buckets(intl_buckets, 20)
+    tech_picked = _interleave_buckets(tech_buckets, 16)
+    tw_picked = _interleave_buckets(tw_buckets, 10)
+    candidates = intl_picked + tech_picked + tw_picked
     if not candidates:
         raise RuntimeError("No RSS news items fetched from any source.")
     return candidates
@@ -169,7 +217,7 @@ def build_script_prompt(candidates: list[dict], today_str: str, ep_num: str) -> 
     bullet_lines = []
     for i, c in enumerate(candidates, 1):
         bullet_lines.append(
-            f"{i}. [{c['category']}] ({c['source']}) {c['title']}\n   摘要：{c['summary'][:200]}\n   連結：{c['link']}"
+            f"{i}. [{c['category']}] ({c['source']}) {c['title']}\n   摘要：{c['summary'][:220]}\n   連結：{c['link']}"
         )
     news_text = "\n".join(bullet_lines)
 
@@ -186,7 +234,7 @@ def build_script_prompt(candidates: list[dict], today_str: str, ep_num: str) -> 
 
 【每則新聞的固定結構（超重要！）】
 每一則新聞都必須分成**清楚的前後兩段**：
-1. **先講述新聞本身（`tag: "新聞"`）**：用清楚、好懂、紮實的台灣口語把發生什麼事、關鍵背景、數字與影響講明白（每則約 **260～330 字**）。
+1. **先講述新聞本身（`tag: "新聞"`）**：用清楚、好懂、紮實的台灣口語把發生什麼事、關鍵背景、數字與影響講明白（每則約 **260～310 字**）。
 2. **再給一句個人淺見（`tag: "淺見"`）**：**嚴格限制在 {MAX_INSIGHT_CHARS} 個字以內（含標點，絕不可超過 {MAX_INSIGHT_CHARS} 字！）**。要像 Threads 30～40 歲台灣科技宅／上班族順口丟出的一句冷吐槽，精準、好笑、一針見血，不要拖泥帶水。
    - 合格範例（都在 20 字內）：
      - `這進度比我們家後端修 bug 還慢。`（17 字）
@@ -196,17 +244,17 @@ def build_script_prompt(candidates: list[dict], today_str: str, ep_num: str) -> 
 
 【硬性選題與順序規格（共 {MAX_STORIES} 則，務必嚴格遵守！）】
 從下方候選新聞選出 **總共 {MAX_STORIES} 則**，並嚴格照此順序排列：
-1. **第 1～{MIN_INTL_STORIES} 則（最少 {MIN_INTL_STORIES} 則）— 熱度最高的國際新聞**（`category: "國際"`）：優先挑選最受全球矚目、影響最大、討論度最高的國際重大新聞（參考 Google News 國際 / BBC / Guardian / DW 排序）。
-2. **第 {MIN_INTL_STORIES + 1}～{MIN_INTL_STORIES + TECH_STORIES} 則（約 {TECH_STORIES} 則）— 科技與 AI 新聞**（`category: "科技"` 或 `"AI"`）：挑最有話題或跟日常/職場最相關的科技新聞。
-3. **壓軸第 {MAX_STORIES} 則（{TAIWAN_STORIES} 則）— 台灣新聞**（`category: "台灣"`）：**不限領域**（政治、社會、民生、天氣、經濟、生活、交通皆可），挑今天台灣最有討論度的一則當壓軸！
+1. **第 1～{MIN_INTL_STORIES} 則（最少 {MIN_INTL_STORIES} 則）— 熱度最高的國際新聞**（`category: "國際"`）：**必須全部選自國外主流媒體**（BBC World、Reuters World、New York Times World、The Guardian World、NPR World、DW World、France 24、Al Jazeera），優先挑最具全球影響力、討論度最高的重大國際新聞，並翻成自然流暢的台灣繁體中文，保留正確外媒名稱與原始連結。
+2. **第 {MIN_INTL_STORIES + 1}～{MIN_INTL_STORIES + TECH_STORIES} 則（約 {TECH_STORIES} 則）— 科技與 AI 新聞**（`category: "科技"` 或 `"AI"`）：**必須全部選自國外主流科技／財經媒體**（TechCrunch、The Verge、Ars Technica、New York Times Tech、CNBC Tech、Wired、BBC Technology、MIT Technology Review），主題必須真的屬於科技、AI、軟體、硬體、資安或科技業，嚴禁塞入政治抗議或傳染病新聞。
+3. **壓軸第 {MAX_STORIES} 則（{TAIWAN_STORIES} 則）— 台灣新聞**（`category: "台灣"`）：選自台灣媒體候選（公視新聞網 PTS、中央社 CNA、Google News 台灣），**不限領域**（政治、社會、民生、天氣、經濟、生活、交通皆可），挑今天台灣最有討論度的一則當壓軸！
 
 【硬性長度規格：務必落在 6～8 分鐘！】
 1. **全集總字數必須落在 {TARGET_MIN_CHARS}～{TARGET_MAX_CHARS} 個中文字**（`zh-TW-YunJheNeural @ +0%` 實測約 6.6 字/秒，含自然換氣、章節叮聲與片頭片尾 3 秒剛好 **6:15～7:45**）。
 2. `speaker` **全部固定為 `"M"`**（單人男聲萬年），整集共 **{TARGET_MIN_LINES} 段**：
-   - `chapter: 0`（開場 1 段，約 90～130 字）：打招呼、簡短帶出今天《加減聽E下》有 4 則熱門國際、3 則科技，最後壓軸 1 則台灣新聞。
-   - `chapter: 1`～`{MAX_STORIES}`（每則剛好 **2 段**）：1 段 `tag: "新聞"`（約 260～330 字）＋ 1 段 `tag: "淺見"`（**嚴格 ≤ {MAX_INSIGHT_CHARS} 字**）。
+   - `chapter: 0`（開場 1 段，約 90～130 字）：打招呼、簡短帶出今天《加減聽E下》有 4 則國際、3 則科技（皆來自外媒焦點），最後壓軸 1 則台灣新聞。
+   - `chapter: 1`～`{MAX_STORIES}`（每則剛好 **2 段**）：1 段 `tag: "新聞"`（約 260～310 字）＋ 1 段 `tag: "淺見"`（**嚴格 ≤ {MAX_INSIGHT_CHARS} 字**）。
    - `chapter: {MAX_STORIES + 1}`（收尾 1 段，約 80～110 字）：收尾、上班/下班加油、預告明天見。
-3. 嚴格忠於下方新聞事實，不可捏造數字或沒發生的事；保留正確來源媒體與原始連結。
+3. 嚴格忠於下方新聞事實，不可捏造數字或沒發生的事；**`source` 欄位請寫正確的原始媒體名稱（例如 `BBC World`、`Reuters`、`New York Times`、`The Verge`、`TechCrunch`、`公視新聞網`）**。
 
 【候選新聞素材】
 {news_text}
