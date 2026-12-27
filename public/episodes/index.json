@@ -1,5 +1,24 @@
 [
   {
+    "id": "ep-051-20261228",
+    "number": "EP.051",
+    "date": "2026/12/28",
+    "dayLabel": "週一晨間更新",
+    "title": "川普點頭與週末荒謬新聞大賞",
+    "subtitle": "今天帶大家看完4則國際焦點、3則科技重磅，最後再嘴一下台灣在地大小事。",
+    "categories": [
+      "國際",
+      "科技",
+      "台灣"
+    ],
+    "totalSec": 376.046,
+    "newsCount": 8,
+    "accentVar": "--chart-1",
+    "secondaryVar": "--chart-2",
+    "motif": "radio",
+    "audio": "episodes/ep-051-20261228.mp3"
+  },
+  {
     "id": "ep-050-20261227",
     "number": "EP.050",
     "date": "2026/12/27",
