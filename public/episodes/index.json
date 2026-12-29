@@ -1,5 +1,24 @@
 [
   {
+    "id": "ep-053-20261230",
+    "number": "EP.053",
+    "date": "2026/12/30",
+    "dayLabel": "週三晨間更新",
+    "title": "跨年倒數前的科技與局勢大亂鬥",
+    "subtitle": "帶你看4則國際焦點、3則AI科技亂象，與1則讓上班族拳頭硬了的台灣時事。",
+    "categories": [
+      "intl",
+      "tech",
+      "tw"
+    ],
+    "totalSec": 377.211,
+    "newsCount": 8,
+    "accentVar": "--chart-5",
+    "secondaryVar": "--chart-2",
+    "motif": "wave",
+    "audio": "episodes/ep-053-20261230.mp3"
+  },
+  {
     "id": "ep-052-20261229",
     "number": "EP.052",
     "date": "2026/12/29",
