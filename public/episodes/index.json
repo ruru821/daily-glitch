@@ -1,24 +1,5 @@
 [
   {
-    "id": "ep-052-20261229",
-    "number": "EP.052",
-    "date": "2026/12/29",
-    "dayLabel": "週二晨間更新",
-    "title": "川普轟古巴、晶片走私、麥當勞亂象",
-    "subtitle": "今天帶你看川普空襲古巴與國際強震、AI晶片走私風暴，以及麥當勞員工遭潑飲料的台灣日常。",
-    "categories": [
-      "intl",
-      "tech",
-      "tw"
-    ],
-    "totalSec": 420.918,
-    "newsCount": 8,
-    "accentVar": "--chart-3",
-    "secondaryVar": "--chart-4",
-    "motif": "orbit",
-    "audio": "episodes/ep-052-20261229.mp3"
-  },
-  {
     "id": "ep-051-20261228",
     "number": "EP.051",
     "date": "2026/12/28",
@@ -36,25 +17,6 @@
     "secondaryVar": "--chart-2",
     "motif": "radio",
     "audio": "episodes/ep-051-20261228.mp3"
-  },
-  {
-    "id": "ep-050-20261227",
-    "number": "EP.050",
-    "date": "2026/12/27",
-    "dayLabel": "週日晨間更新",
-    "title": "年底加班地獄與奇葩新聞",
-    "subtitle": "今天帶你看懂國際局勢、科技圈大風吹，還有台灣年底的最新動態。",
-    "categories": [
-      "intl",
-      "tech",
-      "tw"
-    ],
-    "totalSec": 489.064,
-    "newsCount": 8,
-    "accentVar": "--chart-5",
-    "secondaryVar": "--chart-2",
-    "motif": "wave",
-    "audio": "episodes/ep-050-20261227.mp3"
   },
   {
     "id": "ep-049-20261227",
