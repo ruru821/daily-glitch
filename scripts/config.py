@@ -25,6 +25,7 @@ TECH_STORIES = 3
 TAIWAN_STORIES = 1
 MAX_STORIES = 8          # 4+ hottest intl + ~3 tech + 1 Taiwan finale
 MAX_INSIGHT_CHARS = 20   # Keep 萬年's personal take punchy within 20 chars
+MAX_NEWS_AGE_HOURS = 40  # Restrict candidates strictly to yesterday/today (TW time)
 MAX_DURATION_SEC = 600
 TARGET_MIN_CHARS = 2400
 TARGET_MAX_CHARS = 3000  # Measured YunJhe @ +0% (6.68 chars/s) + DSP + 3s intro/outro + 9 chimes ≈ 6:15–7:45

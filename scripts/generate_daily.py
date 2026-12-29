@@ -23,6 +23,7 @@ import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 import av
@@ -40,6 +41,7 @@ from config import (
     MAX_EPISODES,
     MAX_EPISODES_MB,
     MAX_INSIGHT_CHARS,
+    MAX_NEWS_AGE_HOURS,
     MAX_STORIES,
     MIN_INTL_STORIES,
     MIN_KEEP_EPISODES,
@@ -170,17 +172,63 @@ def _interleave_buckets(buckets: list[list[dict]], cap: int) -> list[dict]:
     return out
 
 
+def parse_pub_datetime(raw: str) -> datetime | None:
+    """Parse RFC-2822 or ISO-8601 feed timestamps into timezone-aware UTC datetime."""
+    s = (raw or "").strip()
+    if not s:
+        return None
+    try:
+        dt = parsedate_to_datetime(s)
+        if dt is not None:
+            return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
+    except Exception:
+        pass
+    try:
+        dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt.astimezone(timezone.utc)
+    except Exception:
+        return None
+
+
+_MONTH_MAP = {
+    "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+    "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
+}
+
+
+def extract_url_date(url: str):
+    """Extract publication date encoded in article URL paths (e.g. /2026/12/23/ or /2026/dec/26/)."""
+    u = (url or "").lower()
+    m = re.search(r"/(20\d{2})/(0?[1-9]|1[0-2])/(0?[1-9]|[12]\d|3[01])(?:/|$|\?|-)", u)
+    if m:
+        try:
+            return datetime(int(m.group(1)), int(m.group(2)), int(m.group(3))).date()
+        except ValueError:
+            pass
+    m2 = re.search(r"/(20\d{2})/([a-z]{3})/(0?[1-9]|[12]\d|3[01])(?:/|$|\?)", u)
+    if m2 and m2.group(2) in _MONTH_MAP:
+        try:
+            return datetime(int(m2.group(1)), _MONTH_MAP[m2.group(2)], int(m2.group(3))).date()
+        except ValueError:
+            pass
+    return None
+
+
 def fetch_candidate_news(feeds: list[dict] = RSS_FEEDS) -> list[dict]:
     seen_titles, seen_urls, seen_bigrams = load_recent_history()
+    now_utc = datetime.now(timezone.utc)
+    now_tw = now_utc.astimezone(TW_TZ)
+    allowed_tw_dates = {now_tw.date(), now_tw.date() - timedelta(days=1)}
+
     intl_buckets: list[list[dict]] = []
     tech_buckets: list[list[dict]] = []
     tw_buckets: list[list[dict]] = []
     for feed in feeds:
         try:
             raw = fetch_url(feed["url"])
-            parsed = parse_feed_items(raw, feed["name"], feed["category"], limit=5)
-            print(f"  [rss] {feed['name']}: {len(parsed)} items", flush=True)
+            parsed = parse_feed_items(raw, feed["name"], feed["category"], limit=20)
             fresh: list[dict] = []
+            skipped_old = 0
             for it in parsed:
                 norm = re.sub(r"\W+", "", it["title"].lower())
                 base_url = (it.get("link") or "").strip().split("?")[0]
@@ -189,7 +237,29 @@ def fetch_candidate_news(feeds: list[dict] = RSS_FEEDS) -> list[dict]:
                 bg = _bigrams(it["title"])
                 if len(bg) >= 4 and any(len(bg & prev) / min(len(bg), len(prev)) >= 0.55 for prev in seen_bigrams):
                     continue
+
+                pub_utc = parse_pub_datetime(it.get("pubDate", ""))
+                url_date = extract_url_date(it.get("link", ""))
+                # Guard against stale pinned stories AND old articles whose RSS pubDate got bumped
+                if pub_utc is None:
+                    skipped_old += 1
+                    continue
+                age_hours = (now_utc - pub_utc).total_seconds() / 3600.0
+                pub_tw = pub_utc.astimezone(TW_TZ)
+                if age_hours > MAX_NEWS_AGE_HOURS or pub_tw.date() not in allowed_tw_dates:
+                    skipped_old += 1
+                    continue
+                if url_date is not None and url_date < (now_tw.date() - timedelta(days=2)):
+                    skipped_old += 1
+                    continue
+
+                it["pub_ts"] = pub_utc.timestamp()
+                it["pubDateTW"] = pub_tw.strftime("%Y/%m/%d %H:%M")
+                it["pubDayTW"] = pub_tw.strftime("%Y/%m/%d")
                 fresh.append(it)
+
+            fresh.sort(key=lambda x: x.get("pub_ts", 0), reverse=True)
+            print(f"  [rss] {feed['name']}: {len(parsed)} raw -> {len(fresh)} fresh (skipped {skipped_old} old)", flush=True)
             if fresh:
                 if feed["category"] == "國際":
                     intl_buckets.append(fresh)
@@ -206,7 +276,7 @@ def fetch_candidate_news(feeds: list[dict] = RSS_FEEDS) -> list[dict]:
     tw_picked = _interleave_buckets(tw_buckets, 10)
     candidates = intl_picked + tech_picked + tw_picked
     if not candidates:
-        raise RuntimeError("No RSS news items fetched from any source.")
+        raise RuntimeError("No fresh RSS news items (yesterday/today TW time) fetched from any source.")
     return candidates
 
 
@@ -216,8 +286,9 @@ def fetch_candidate_news(feeds: list[dict] = RSS_FEEDS) -> list[dict]:
 def build_script_prompt(candidates: list[dict], today_str: str, ep_num: str) -> str:
     bullet_lines = []
     for i, c in enumerate(candidates, 1):
+        pub_str = c.get("pubDateTW", c.get("pubDate", ""))
         bullet_lines.append(
-            f"{i}. [{c['category']}] ({c['source']}) {c['title']}\n   摘要：{c['summary'][:220]}\n   連結：{c['link']}"
+            f"{i}. [{c['category']}] ({c['source']} | 發布：{pub_str} TW) {c['title']}\n   摘要：{c['summary'][:220]}\n   連結：{c['link']}"
         )
     news_text = "\n".join(bullet_lines)
 
@@ -254,7 +325,7 @@ def build_script_prompt(candidates: list[dict], today_str: str, ep_num: str) -> 
    - `chapter: 0`（開場 1 段，約 90～130 字）：打招呼、簡短帶出今天《加減聽E下》有 4 則國際、3 則科技（皆來自外媒焦點），最後壓軸 1 則台灣新聞。
    - `chapter: 1`～`{MAX_STORIES}`（每則剛好 **2 段**）：1 段 `tag: "新聞"`（約 260～310 字）＋ 1 段 `tag: "淺見"`（**嚴格 ≤ {MAX_INSIGHT_CHARS} 字**）。
    - `chapter: {MAX_STORIES + 1}`（收尾 1 段，約 80～110 字）：收尾、上班/下班加油、預告明天見。
-3. 嚴格忠於下方新聞事實，不可捏造數字或沒發生的事；**`source` 欄位請寫正確的原始媒體名稱（例如 `BBC World`、`Reuters`、`New York Times`、`The Verge`、`TechCrunch`、`公視新聞網`）**。
+3. 嚴格忠於下方新聞事實，不可捏造數字或沒發生的事；**`source` 欄位請寫正確的原始媒體名稱（例如 `BBC World`、`Reuters`、`New York Times`、`The Verge`、`TechCrunch`、`公視新聞網`），`sourceDate` 請填入該則新聞的真實台灣發布日期（`YYYY/MM/DD`）**。
 
 【候選新聞素材】
 {news_text}
