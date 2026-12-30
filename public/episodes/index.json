@@ -1,5 +1,24 @@
 [
   {
+    "id": "ep-054-20261231",
+    "number": "EP.054",
+    "date": "2026/12/31",
+    "dayLabel": "週四晨間更新",
+    "title": "跨年前夕還在加班，今年真的謝囉",
+    "subtitle": "今天帶你看 4 則外媒國際焦點、3 則科技與 AI 熱話，以及最後一則台灣在地大事，陪你迎接新的一年！",
+    "categories": [
+      "intl",
+      "tech",
+      "tw"
+    ],
+    "totalSec": 399.388,
+    "newsCount": 8,
+    "accentVar": "--chart-1",
+    "secondaryVar": "--chart-2",
+    "motif": "radio",
+    "audio": "episodes/ep-054-20261231.mp3"
+  },
+  {
     "id": "ep-053-20261230",
     "number": "EP.053",
     "date": "2026/12/30",

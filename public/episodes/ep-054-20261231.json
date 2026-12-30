@@ -1,0 +1,335 @@
+{
+  "id": "ep-054-20261231",
+  "number": "EP.054",
+  "date": "2026/12/31",
+  "dayLabel": "週四晨間更新",
+  "title": "跨年前夕還在加班，今年真的謝囉",
+  "subtitle": "今天帶你看 4 則外媒國際焦點、3 則科技與 AI 熱話，以及最後一則台灣在地大事，陪你迎接新的一年！",
+  "categories": [
+    "intl",
+    "tech",
+    "tw"
+  ],
+  "totalSec": 399.388,
+  "voices": [
+    "zh-TW-YunJheNeural"
+  ],
+  "accentVar": "--chart-1",
+  "secondaryVar": "--chart-2",
+  "motif": "radio",
+  "audio": "episodes/ep-054-20261231.mp3",
+  "stories": [
+    {
+      "id": 0,
+      "key": "intro",
+      "category": "開場",
+      "short": "開場",
+      "title": "開場：2026/12/31 加減聽E下",
+      "summary": "今天的跨年夜，老實說大家應該都只想趕快下班。今天一樣有 4 則外媒重磅國際新聞、3 則科技與 AI 圈的最新動態，最後壓軸再來看看台灣的最新話題，陪你度過這段通勤或準備倒數的時光。",
+      "source": "加減聽E下",
+      "sourceDate": "2026/12/31",
+      "url": ""
+    },
+    {
+      "id": 1,
+      "key": "s1",
+      "category": "國際",
+      "short": "俄烏跨年停火",
+      "title": "Second 48-hour ceasefire between Ukraine and Russia takes effect",
+      "summary": "俄羅斯與烏克蘭再度宣布實施為期 48 小時的跨年停火協議，預計維持到 1 月 1 日晚上。在此之前，雙方仍互相發動了致命的空襲與打擊，這場短暫的停火能帶來多少平靜備受關注。",
+      "source": "BBC World",
+      "sourceDate": "2026/12/31",
+      "url": "https://www.bbc.co.uk/news/articles/ckz66dxqwvqyo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "id": 2,
+      "key": "s2",
+      "category": "國際",
+      "short": "川普幕僚談伊朗",
+      "title": "Trump aides meet on Iran next steps, possibly Cuba, sources say",
+      "summary": "根據外媒消息指出，美國總統當選人川普的幕僚團隊近日密集開會，商討針對伊朗的下一步戰略行動，討論範圍甚至可能擴及古巴。在政權交替之際，美國的中東與拉丁美洲外交政策走向再度成為全球焦點。",
+      "source": "Reuters World",
+      "sourceDate": "2026/12/31",
+      "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQODVLRnVrelk0YmV5SlM3b2ZVLUEyWUI4VDc2NGpDekduazdnbC1xV1J3UHdYLTRSdk5zd192TjlqVEgzN3ZPSTVjc25WRDFpQnZhTExyOFhCTGQ0ZjhvOFZaSWE3T19hV1RwR3RScmNVUXRSVTZfZTZfSHU3VHAzM3J0SXlYLUpJXzN4d3h2VW9iYktrWDBKa0pLYW5vVXpUOGszTWV3?oc=5"
+    },
+    {
+      "id": 3,
+      "key": "s3",
+      "category": "國際",
+      "short": "川普禁索馬利亞匯款",
+      "title": "Trump Blocks Somalis From Sending Money Home?",
+      "summary": "美國總統川普宣布了一項計畫，打算禁止美國境內的現金匯款流向索馬利亞。他宣稱這些資金被恐怖分子利用，不過這項重大決策並未提出具體證據支持，也引發當地僑民與人道組織的極大擔憂與反彈。",
+      "source": "New York Times World",
+      "sourceDate": "2026/12/31",
+      "url": "https://www.nytimes.com/2026/12/30/world/africa/somalia-trump-remittances-cash.html"
+    },
+    {
+      "id": 4,
+      "key": "s4",
+      "category": "國際",
+      "short": "以色列譴責種族主義",
+      "title": "Israeli president condemns racism after attacks on Palestinian citizens",
+      "summary": "以色列總統針對近期針對巴勒斯坦公民的暴力攻擊事件公開表態，嚴厲譴責種族主義。他強調以色列社會對任何形式的種族歧視採取「零容忍」態度，試圖在國內緊張局勢中平息衝突與不滿。",
+      "source": "Al Jazeera",
+      "sourceDate": "2026/12/31",
+      "url": "https://www.aljazeera.com/news/2026/12/30/israeli-president-condemns-racism-after-attacks-on-palestinian-citizens?traffic_source=rss"
+    },
+    {
+      "id": 5,
+      "key": "s5",
+      "category": "科技",
+      "short": "Snapchat 挨罰巨額",
+      "title": "Snap Will Pay $350 Million and Change Snapchat App Over Social Media Addiction Claims",
+      "summary": "社群平台 Snapchat 的母公司 Snap 為了平息長期以來關於青少年網路成癮與兒童安全的訴訟，同意支付高達 3.5 億美元的罰金。同時，公司也宣布將在應用程式中導入針對青少年的每日螢幕使用時間限制等功能。",
+      "source": "New York Times Tech",
+      "sourceDate": "2026/12/31",
+      "url": "https://www.nytimes.com/2026/12/30/technology/snapchat-child-safety-claims-penalties.html"
+    },
+    {
+      "id": 6,
+      "key": "s6",
+      "category": "科技",
+      "short": "馬斯克偷學 Anthropic",
+      "title": "How Elon Musk Copied Anthropic’s A.I. and Got Caught",
+      "summary": "根據外媒報導，伊隆馬斯克旗下的航太公司 SpaceX 工程師，被抓包暗中利用競爭對手 Anthropic 的人工智慧模型來訓練自家聊天機器人 Grok。這項行為隨即被 Anthropic 抓包，並立刻切斷了他們的 API 存取權限。",
+      "source": "New York Times Tech",
+      "sourceDate": "2026/12/31",
+      "url": "https://www.nytimes.com/2026/12/30/technology/ai-elon-musk-spacex-anthropic-openai.html"
+    },
+    {
+      "id": 7,
+      "key": "s7",
+      "category": "科技",
+      "short": "預測市場禁戰爭賭注",
+      "title": "Trump signs ban on prediction market gambling involving war and death",
+      "summary": "白宮在週二晚間正式宣布，總統川普已經簽署了一項新法案，大幅擴大對期貨交易委員會註冊預測市場的禁令。未來像 Kalshi 這種熱門預測平台上，所有涉及戰爭、死亡等相關合約的賭注通通違法。",
+      "source": "The Verge",
+      "sourceDate": "2026/12/31",
+      "url": "https://www.theverge.com/news/1063637/death-bets-prediction-market-law"
+    },
+    {
+      "id": 8,
+      "key": "s8",
+      "category": "台灣",
+      "short": "美簽署豪豬法案",
+      "title": "川普簽署豪豬法案 加速對台軍售流程",
+      "summary": "白宮發布最新聲明指出，美國總統川普已經正式簽署了旨在加速對台軍售流程的「豪豬法案」。未來台灣相關的軍售案將可以享有如同北約加號成員國的待遇，大幅簡化相關的同意與認證審查流程。",
+      "source": "中央社 CNA",
+      "sourceDate": "2026/12/31",
+      "url": "https://www.cna.com.tw/news/aipl/202612310016.aspx"
+    },
+    {
+      "id": 9,
+      "key": "outro",
+      "category": "收尾",
+      "short": "收尾",
+      "title": "收尾",
+      "summary": "好啦，以上就是今天的全部新聞。2026 年的最後一天，謝謝你一路聽我們胡鬧到這裡。明天就是新的一年了，祝大家跨年夜行車平安、不要加班到太晚。我們明天見，掰啦！",
+      "source": "萬年",
+      "sourceDate": "2026/12/31",
+      "url": ""
+    }
+  ],
+  "lines": [
+    {
+      "chapter": 0,
+      "speaker": "M",
+      "tag": "開場",
+      "text": "哈囉大家好，我是萬年，歡迎來到今天的《加減聽E下》。老實說，今天是 2026 年 12 月 31 號的跨年夜，各位如果在辦公室裡還在趕著加班，真的辛苦了啦。今天我們一樣為大家認真整理了 4 則重磅的國際新聞、3 則科技與人工智慧圈的最新動態，全部都是外媒最關注的焦點話題，最後再來看一則台灣的在地大事。希望今天的內容能陪伴大家度過這段通勤或準備倒數的時光，話不多說，我們馬上開始今天的節目內容。"
+    },
+    {
+      "chapter": 1,
+      "speaker": "M",
+      "tag": "新聞",
+      "text": "首先第一則國際新聞，我們來關注俄烏戰爭的最新動態發展。根據 BBC World 的報導內容指出，俄羅斯與烏克蘭雙方再度宣布實施為期 48 小時的跨年停火協議，預計會一直維持到 1 月 1 日的晚上。講白的，雖然名義上號稱是跨年停火，但實際上就在協議正式生效的前夕，雙方互相發動的致命空襲跟軍事打擊根本完全沒有停過。這種短暫且充滿算計的停火究竟能維持多久，大家心裡其實都有數，老實說這比較像是一種形式上的外交作秀，無法為前線帶來真正的和平。這場打了這麼久的戰爭，在跨年夜依然看不到實質的曙光，讓人感到十分無奈與唏噓，國際社會也只能持續關注後續變化。"
+    },
+    {
+      "chapter": 1,
+      "speaker": "M",
+      "tag": "淺見",
+      "text": "講白了，這期限比試用期還短。"
+    },
+    {
+      "chapter": 2,
+      "speaker": "M",
+      "tag": "新聞",
+      "text": "接著看到第二則國際新聞，根據 Reuters World 的外媒報導，美國總統當選人川普的幕僚團隊近日密集展開閉門會議，商討針對伊朗的下一步戰略行動，而且討論的範圍甚至可能擴及古巴。在美國政權即將交替的這個敏感時刻，川普團隊針對拉丁美洲以及中東地區的外交動作頻頻，外界都在密切關注接下來新政府正式上台之後，這些地緣政治熱點會不會又掀起一波新的外交風暴、經濟制裁或是軍事對峙。這些高層的幕僚會議往往牽動著全球市場的神經，對於區域穩定來說更是充滿了不確定性，後續的政策走向絕對是全球觀察的重點指標。"
+    },
+    {
+      "chapter": 2,
+      "speaker": "M",
+      "tag": "淺見",
+      "text": "主管最愛開這種毫無進展卻又壓力山大的會。"
+    },
+    {
+      "chapter": 3,
+      "speaker": "M",
+      "tag": "新聞",
+      "text": "再來是第三則國際新聞，根據紐約時報的報導指出，美國總統川普宣布了一項極具爭議的全新計畫，打算全面禁止美國境內的現金匯款流向索馬利亞。川普對外宣稱這些流出去的資金背後都涉嫌資助了恐怖組織，不過坦白講，美方到現在根本拿不出任何具體的直接證據來支持這項指控。這項政策一公布，立刻直接衝擊到當地許多靠著海外親友辛苦匯款度日的尋常百姓家庭，更引發了國際人道組織跟當地僑民極大的反彈與擔憂。許多人批評這根本是無差別的金融打擊，將會讓當地原本就脆弱的人道危機雪上加霜，引發了各界相當強烈的道德與法律爭議。"
+    },
+    {
+      "chapter": 3,
+      "speaker": "M",
+      "tag": "淺見",
+      "text": "這邏輯跟老闆說為你好一樣扯。"
+    },
+    {
+      "chapter": 4,
+      "speaker": "M",
+      "tag": "新聞",
+      "text": "第四則國際新聞把焦點轉到中東局勢，根據半島電視台 Al Jazeera 的報導，以色列總統針對近期國內頻傳的巴勒斯坦公民攻擊事件公開表態，罕見地嚴厲譴責種族主義。他特別強調，以色列社會對於任何形式的種族歧視都採取絕對的「零容忍」態度。這番言論被外界普遍視為官方試圖在內部高度緊張的社會氛圍中踩煞車，希望能避免國內的族群衝突進一步失控擴大。中東地區的族群矛盾一向非常複雜且敏感，高層領導人此時跳出來表態譴責暴力與歧視，雖然不一定能立刻化解長年的敵意，但至少在政治表態上釋出了一個必須維持社會基本秩序與法治的訊號。"
+    },
+    {
+      "chapter": 4,
+      "speaker": "M",
+      "tag": "淺見",
+      "text": "說好零容忍，結果雷包還是滿街跑。"
+    },
+    {
+      "chapter": 5,
+      "speaker": "M",
+      "tag": "新聞",
+      "text": "接著進入科技與 AI 板塊，第五則新聞來自紐約時報的科技版獨家報導。社群平台 Snapchat 的母公司 Snap 為了平息美國各州檢察長長期以來針對青少年網路成癮與兒童安全的集體訴訟，終於點頭同意支付高達 3.5 億美元的鉅額和解金。同時，Snap 也宣布將在應用程式裡強制導入青少年每日螢幕使用時間的限制功能，企圖以此來向社會大眾跟監管機關展現改善的誠意，藉此擋掉未來更多的法律訴訟與天價罰單。隨著各大社群媒體面臨越來越嚴格的社會責任審查，如何平衡商業利益與未成年人的心理健康，已經成為所有科技巨頭不得不嚴肅面對的巨大難題。"
+    },
+    {
+      "chapter": 5,
+      "speaker": "M",
+      "tag": "淺見",
+      "text": "翻譯一下：花錢消災，功能明年再慢慢修。"
+    },
+    {
+      "chapter": 6,
+      "speaker": "M",
+      "tag": "新聞",
+      "text": "第六則科技新聞，同樣是來自紐約時報的重磅內幕。伊隆馬斯克旗下的航太公司 SpaceX 的工程師團隊，最近被抓包私底下暗中利用競爭對手 Anthropic 的人工智慧模型，來偷偷訓練自家公司的聊天機器人 Grok。結果這招瞞天過海的偷吃步很快就被 Anthropic 抓個正著，對方二話不說，直接把他們的 API 存取權限全部砍光。這件事情在科技圈傳開之後，立刻引起了許多同業的關注與討論，大家都覺得大公司竟然也會做出這種事，真的非常尷尬。這也凸顯了在當前這波激烈的生成式 AI 競賽中，各家公司為了追求模型效能，在資料與技術取得上的競爭已經進入了白熱化甚至有些不擇手段的階段。"
+    },
+    {
+      "chapter": 6,
+      "speaker": "M",
+      "tag": "淺見",
+      "text": "這就跟抄學霸答案還被抓到一樣蠢。"
+    },
+    {
+      "chapter": 7,
+      "speaker": "M",
+      "tag": "新聞",
+      "text": "來看第七則科技新聞，根據 The Verge 的報導指出，白宮在週二晚間正式對外宣布，總統川普已經簽署了一項全新的聯邦法案，大幅擴大對期貨交易委員會註冊預測市場的禁令。未來像 Kalshi 這種熱門的預測平台上，所有涉及戰爭、死亡或是大型災難相關的投機賭注合約通通宣告違法。美國政府認為這種把人類真實世界的災難與流血拿來當作金錢賭局的行為，已經嚴重踩調了倫理底線，必須強力介入並祭出重手進行規範。這項法律的通過，也讓近年來蓬勃發展的預測市場面臨了全新的合規挑戰與法律檢視。"
+    },
+    {
+      "chapter": 7,
+      "speaker": "M",
+      "tag": "淺見",
+      "text": "以後不能拿公司倒閉來下注賺外快了真可惜。"
+    },
+    {
+      "chapter": 8,
+      "speaker": "M",
+      "tag": "新聞",
+      "text": "最後壓軸第八則新聞，我們把焦點轉回台灣的在地大事。根據中央社的報導指出，白宮在 30 號發布了最新的官方聲明，證實美國總統川普已經正式簽署了旨在加速對台軍售流程的「豪豬法案」。未來台灣相關的軍售案審查程序將可以享有如同北約加號成員國的最高待遇，大幅簡化過去繁瑣冗長的同意與認證審查流程。這項重要法案通過後，國內外產學界普遍認為將能有效提升我國取得防衛武器的行政效率，對於強化整體的國防安全體系具有相當關鍵的實質助益與象徵意義。"
+    },
+    {
+      "chapter": 8,
+      "speaker": "M",
+      "tag": "淺見",
+      "text": "流程喊得動聽，效率依舊原地發呆。"
+    },
+    {
+      "chapter": 9,
+      "speaker": "M",
+      "tag": "收尾",
+      "text": "好啦，以上就是 2026 年最後一集的《加減聽E下》，老實說今年大家真的都辛苦了。不管你現在是要準備去外面人擠人跨年倒數，還是已經躺在溫暖的被窩裡準備入睡，我都真心祝你有個好夢。明天就是 2027 年的第一天了，我們頻道照常更新不休息，記得把訂閱按鈕給按起來，我們明天見，掰啦！"
+    }
+  ],
+  "timings": [
+    {
+      "start": 3.28,
+      "end": 34.1,
+      "dur": 30.82
+    },
+    {
+      "start": 35.23,
+      "end": 77.712,
+      "dur": 42.482
+    },
+    {
+      "start": 78.012,
+      "end": 80.483,
+      "dur": 2.471
+    },
+    {
+      "start": 81.613,
+      "end": 118.955,
+      "dur": 37.342
+    },
+    {
+      "start": 119.255,
+      "end": 122.251,
+      "dur": 2.995
+    },
+    {
+      "start": 123.381,
+      "end": 161.898,
+      "dur": 38.518
+    },
+    {
+      "start": 162.198,
+      "end": 164.435,
+      "dur": 2.236
+    },
+    {
+      "start": 165.565,
+      "end": 204.711,
+      "dur": 39.146
+    },
+    {
+      "start": 205.011,
+      "end": 207.859,
+      "dur": 2.848
+    },
+    {
+      "start": 208.989,
+      "end": 247.542,
+      "dur": 38.553
+    },
+    {
+      "start": 247.842,
+      "end": 251.301,
+      "dur": 3.46
+    },
+    {
+      "start": 252.431,
+      "end": 293.435,
+      "dur": 41.004
+    },
+    {
+      "start": 293.735,
+      "end": 296.183,
+      "dur": 2.448
+    },
+    {
+      "start": 297.313,
+      "end": 332.92,
+      "dur": 35.607
+    },
+    {
+      "start": 333.22,
+      "end": 336.42,
+      "dur": 3.2
+    },
+    {
+      "start": 337.55,
+      "end": 370.555,
+      "dur": 33.005
+    },
+    {
+      "start": 370.855,
+      "end": 373.432,
+      "dur": 2.577
+    },
+    {
+      "start": 374.562,
+      "end": 396.038,
+      "dur": 21.475
+    }
+  ]
+}
