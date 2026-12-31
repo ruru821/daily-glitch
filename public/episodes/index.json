@@ -1,5 +1,24 @@
 [
   {
+    "id": "ep-055-20270101",
+    "number": "EP.055",
+    "date": "2027/01/01",
+    "dayLabel": "週五晨間更新",
+    "title": "跨年完還是要上班，大家辛苦了",
+    "subtitle": "2027年第一集！帶你看懂川普加稅、俄烏換俘、AI奇特數學與國內廚餘機補助。",
+    "categories": [
+      "intl",
+      "tech",
+      "tw"
+    ],
+    "totalSec": 454.591,
+    "newsCount": 8,
+    "accentVar": "--chart-3",
+    "secondaryVar": "--chart-4",
+    "motif": "orbit",
+    "audio": "episodes/ep-055-20270101.mp3"
+  },
+  {
     "id": "ep-054-20261231",
     "number": "EP.054",
     "date": "2026/12/31",
