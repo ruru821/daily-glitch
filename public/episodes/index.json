@@ -1,5 +1,24 @@
 [
   {
+    "id": "ep-056-20270102",
+    "number": "EP.056",
+    "date": "2027/01/02",
+    "dayLabel": "週六晨間更新",
+    "title": "新年伊始爆錄音外洩！職場人資安警訊與中東局勢再起",
+    "subtitle": "整理美以空襲伊朗、洛杉磯玫瑰碗首延期、烏俄停火失效、剛果抗疫停火；Plaud與Claude資安風波、紐約AI監管法與台中禁廚餘養豬",
+    "categories": [
+      "intl",
+      "tech",
+      "tw"
+    ],
+    "totalSec": 396.236,
+    "newsCount": 8,
+    "accentVar": "--chart-5",
+    "secondaryVar": "--chart-2",
+    "motif": "wave",
+    "audio": "episodes/ep-056-20270102.mp3"
+  },
+  {
     "id": "ep-055-20270101",
     "number": "EP.055",
     "date": "2027/01/01",
